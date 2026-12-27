@@ -228,10 +228,61 @@ document.getElementById('host-clubs-back').addEventListener('click',()=>showPage
 document.getElementById('bulletin-photo-gallery-link').addEventListener('click',()=>showPage('photo-gallery'));
 document.getElementById('photo-gallery-back').addEventListener('click',()=>showPage('bulletin'));
 const photoGalleryYear=document.getElementById('photo-gallery-year');
-const photoGalleryArchive={};
+const photoGalleryArchive={
+  "2018": [
+    {
+      "src": "images/photo-gallery/2018/photo-09.webp",
+      "caption": "USA National Shuffleboard Association — Lakeside, Ohio, July 2018"
+    }
+  ],
+  "2024": [
+    {
+      "src": "images/photo-gallery/2024/photo-03.webp",
+      "caption": "CECD Hall of Fame — 2024"
+    },
+    {
+      "src": "images/photo-gallery/2024/photo-04.webp",
+      "caption": "CECD Hall of Fame — 2024"
+    },
+    {
+      "src": "images/photo-gallery/2024/photo-05.webp",
+      "caption": "CECD Hall of Fame — 2024"
+    }
+  ],
+  "2025": [
+    {
+      "src": "images/photo-gallery/2025/photo-02.webp",
+      "caption": "FSA Hall of Fame — 2025"
+    },
+    {
+      "src": "images/photo-gallery/2025/photo-07.webp",
+      "caption": "Florida State Pro Masters — 2025"
+    },
+    {
+      "src": "images/photo-gallery/2025/photo-08.webp",
+      "caption": "Florida State Pro Masters — 2025"
+    }
+  ],
+  "unknown": [
+    {
+      "src": "images/photo-gallery/unknown/photo-01.webp",
+      "caption": "Florida State Singles — Ladies Non-Walking"
+    },
+    {
+      "src": "images/photo-gallery/unknown/photo-06.webp",
+      "caption": "FSA Tournament of Champions"
+    },
+    {
+      "src": "images/photo-gallery/unknown/photo-10.webp",
+      "caption": "Date Unknown"
+    }
+  ]
+};
+const allPhotoYears=document.createElement('option');allPhotoYears.value='all';allPhotoYears.textContent='All Years';photoGalleryYear.appendChild(allPhotoYears);
 for(let year=Math.max(2026,new Date().getFullYear());year>=1900;year--){const option=document.createElement('option');option.value=String(year);option.textContent=String(year);photoGalleryYear.appendChild(option);}
-photoGalleryYear.value='2026';
-function renderPhotoGallery(){const year=photoGalleryYear.value;const target=document.getElementById('photo-gallery-content');target.replaceChildren();const photos=photoGalleryArchive[year]||[];if(!photos.length){const p=document.createElement('p');p.className='muted';p.textContent='No photographs have been posted for '+year+'.';target.appendChild(p);return;}const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px';photos.forEach(photo=>{const figure=document.createElement('figure');figure.style.margin='0';const img=document.createElement('img');img.src=photo.src;img.alt=photo.caption||'CECD photograph';img.loading='lazy';img.style.cssText='width:100%;height:auto;border-radius:8px';const caption=document.createElement('figcaption');caption.textContent=photo.caption||'';figure.append(img,caption);grid.appendChild(figure);});target.appendChild(grid);}
+const unknownPhotoYear=document.createElement('option');unknownPhotoYear.value='unknown';unknownPhotoYear.textContent='Date Unknown';photoGalleryYear.appendChild(unknownPhotoYear);
+photoGalleryYear.value='all';
+function renderPhotoGallery(){const year=photoGalleryYear.value;const target=document.getElementById('photo-gallery-content');target.replaceChildren();const photos=year==='all'?Object.keys(photoGalleryArchive).filter(key=>key!=='unknown').sort((a,b)=>Number(b)-Number(a)).concat('unknown').flatMap(key=>photoGalleryArchive[key]||[]):photoGalleryArchive[year]||[];if(!photos.length){const p=document.createElement('p');p.className='muted';p.textContent='No photographs have been posted for '+year+'.';target.appendChild(p);return;}const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px';photos.forEach(photo=>{const figure=document.createElement('figure');figure.style.margin='0';const img=document.createElement('img');img.src=photo.src;img.alt=photo.caption||'CECD photograph';img.loading='lazy';img.style.cssText='width:100%;height:300px;object-fit:contain;border-radius:8px;display:block';const caption=document.createElement('figcaption');caption.textContent=photo.caption||'';const photoLink=document.createElement('a');photoLink.href=photo.src;photoLink.target='_blank';photoLink.rel='noopener';photoLink.setAttribute('aria-label','View full-size photograph: '+img.alt);photoLink.appendChild(img);figure.append(photoLink,caption);grid.appendChild(figure);});target.appendChild(grid);}
 photoGalleryYear.addEventListener('change',renderPhotoGallery);renderPhotoGallery();
 const memorialSearch=document.getElementById('memorial-search');
 const memorialToggle=document.getElementById('memorial-show-all');
