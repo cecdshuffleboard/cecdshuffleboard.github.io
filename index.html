@@ -301,12 +301,35 @@ const photoGalleryArchive={
     }
   ]
 };
-const allPhotoYears=document.createElement('option');allPhotoYears.value='all';allPhotoYears.textContent='All Years';photoGalleryYear.appendChild(allPhotoYears);
-for(let year=Math.max(2026,new Date().getFullYear());year>=1900;year--){const option=document.createElement('option');option.value=String(year);option.textContent=String(year);photoGalleryYear.appendChild(option);}
-const unknownPhotoYear=document.createElement('option');unknownPhotoYear.value='unknown';unknownPhotoYear.textContent='Date Unknown';photoGalleryYear.appendChild(unknownPhotoYear);
-photoGalleryYear.value='all';
+// Read only original capture dates; never infer from upload timestamps.
+function galleryExifDate(buffer){
+ const v=new DataView(buffer), n=v.byteLength;
+ const ascii=(p,l)=>Array.from(new Uint8Array(buffer,p,l),b=>String.fromCharCode(b)).join('');
+ function tiff(p){
+  if(p+8>n)return null;const order=ascii(p,2);if(order!=='II'&&order!=='MM')return null;
+  const le=order==='II', u16=q=>v.getUint16(q,le),u32=q=>v.getUint32(q,le);
+  if(u16(p+2)!==42)return null;
+  function tag(off,id){const q=p+off,count=u16(q);for(let i=0;i<count;i++){const a=q+2+12*i;if(u16(a)===id)return a;}return null;}
+  const ex=tag(u32(p+4),0x8769);if(ex===null)return null;
+  const a=tag(u32(ex+8),0x9003);if(a===null||u16(a+2)!==2||u32(a+4)<19)return null;
+  const s=ascii(p+u32(a+8),19);return /^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(s)&&s.slice(0,4)!=='0000'?s:null;
+ }
+ try{
+  if(n<12)return null;
+  if(v.getUint16(0)===0xffd8){let p=2;while(p+4<=n&&v.getUint8(p)===255){const marker=v.getUint8(p+1);if(marker===0xda||marker===0xd9)break;const len=v.getUint16(p+2);if(len<2||p+2+len>n)break;if(marker===0xe1&&len>=8&&ascii(p+4,6)==='Exif\0\0')return tiff(p+10);p+=2+len;}}
+  else if(ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP'){for(let p=12;p+8<=n;){const len=v.getUint32(p+4,true);if(p+8+len>n)break;if(ascii(p,4)==='EXIF')return tiff(p+8+(len>=6&&ascii(p+8,6)==='Exif\0\0'?6:0));p+=8+len+(len%2);}}
+  else if(v.getUint32(0)===0x89504e47){for(let p=8;p+12<=n;){const len=v.getUint32(p);if(p+12+len>n)break;if(ascii(p+4,4)==='eXIf')return tiff(p+8);p+=12+len;}}
+ }catch(e){}return null;
+}
+const galleryPhotos=[...new Map(Object.values(photoGalleryArchive).flat().map(p=>[p.src,p])).values()];
+function galleryOptions(){photoGalleryYear.replaceChildren();for(const key of ['all',...Object.keys(photoGalleryArchive).filter(k=>k!=='unknown').sort((a,b)=>Number(b)-Number(a)),...(photoGalleryArchive.unknown?.length?['unknown']:[])]){const o=document.createElement('option');o.value=key;o.textContent=key==='all'?'All Years':key==='unknown'?'Date Unknown':key;photoGalleryYear.append(o);}photoGalleryYear.value='all';}
 function renderPhotoGallery(){const year=photoGalleryYear.value;const target=document.getElementById('photo-gallery-content');target.replaceChildren();const photos=year==='all'?Object.keys(photoGalleryArchive).filter(key=>key!=='unknown').sort((a,b)=>Number(b)-Number(a)).concat('unknown').flatMap(key=>photoGalleryArchive[key]||[]):photoGalleryArchive[year]||[];if(!photos.length){const p=document.createElement('p');p.className='muted';p.textContent='No photographs have been posted for '+year+'.';target.appendChild(p);return;}const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px';photos.forEach(photo=>{const figure=document.createElement('figure');figure.style.margin='0';const img=document.createElement('img');img.src=photo.src;img.alt=photo.caption||'CECD photograph';img.loading='lazy';img.style.cssText='width:100%;height:300px;object-fit:contain;border-radius:8px;display:block';const caption=document.createElement('figcaption');caption.textContent=photo.caption||'';figure.append(img,caption);grid.appendChild(figure);});target.appendChild(grid);}
-photoGalleryYear.addEventListener('change',renderPhotoGallery);renderPhotoGallery();
+
+photoGalleryYear.addEventListener('change',renderPhotoGallery);
+photoGalleryYear.disabled=true;
+document.getElementById('photo-gallery-content').textContent='Reading original photograph dates…';
+Promise.all(galleryPhotos.map(async p=>{let date=null;try{const r=await fetch(p.src);if(r.ok)date=galleryExifDate(await r.arrayBuffer());}catch(e){}return {...p,date};})).then(photos=>{for(const k of Object.keys(photoGalleryArchive))delete photoGalleryArchive[k];for(const p of photos){const k=p.date?p.date.slice(0,4):'unknown';(photoGalleryArchive[k]??=[]).push(p);}for(const group of Object.values(photoGalleryArchive))group.sort((a,b)=>(b.date||'').localeCompare(a.date||''));galleryOptions();photoGalleryYear.disabled=false;renderPhotoGallery();});
+
 const memorialSearch=document.getElementById('memorial-search');
 const memorialToggle=document.getElementById('memorial-show-all');
 let memorialShowAll=false;
