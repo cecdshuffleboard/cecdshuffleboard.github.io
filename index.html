@@ -298,37 +298,112 @@ const photoGalleryArchive={
     {
       "src": "images/photo-gallery/unknown/IMG_0133.webp",
       "caption": "Date Unknown"
+    },
+    {
+      "src": "images/photo-gallery/unknown/14813BA1-7FBB-4C6E-B355-918E3C42C876.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/F9F466D8-4372-4801-B544-4A6C046C9EE3.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/A0AC350F-353D-4163-94A0-CC1D8382BABD.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/AF8777FC-2015-446D-9CE4-02993F96D87A.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/2A179819-60CC-4507-9491-1E44E8B6B271.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/83EF62A1-308D-4C01-97A6-7575441462AD.png",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/38FACFC2-03C4-4C6C-96BB-D394E93F1EA7.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/34C78E87-C2C6-41DD-8499-72F58DC0CB03.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/DC72C771-2022-4B1D-A829-6CD4F9513764.webp",
+      "caption": ""
+    },
+    {
+      "src": "images/photo-gallery/unknown/153D4B33-6846-4D50-9D3D-D3E8B4A1D424.webp",
+      "caption": ""
     }
   ]
 };
-// Read only original capture dates; never infer from upload timestamps.
-function galleryExifDate(buffer){
- const v=new DataView(buffer), n=v.byteLength;
- const ascii=(p,l)=>Array.from(new Uint8Array(buffer,p,l),b=>String.fromCharCode(b)).join('');
- function tiff(p){
-  if(p+8>n)return null;const order=ascii(p,2);if(order!=='II'&&order!=='MM')return null;
-  const le=order==='II', u16=q=>v.getUint16(q,le),u32=q=>v.getUint32(q,le);
-  if(u16(p+2)!==42)return null;
-  function tag(off,id){const q=p+off,count=u16(q);for(let i=0;i<count;i++){const a=q+2+12*i;if(u16(a)===id)return a;}return null;}
-  const ex=tag(u32(p+4),0x8769);if(ex===null)return null;
-  const a=tag(u32(ex+8),0x9003);if(a===null||u16(a+2)!==2||u32(a+4)<19)return null;
-  const s=ascii(p+u32(a+8),19);return /^\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}$/.test(s)&&s.slice(0,4)!=='0000'?s:null;
+// Capture metadata priorities: EXIF original, other capture metadata, embedded creation, administrator date.
+function galleryValidDate(value){
+ const m=String(value??'').trim().match(/^(\d{4})(?:[-:]?(\d{2})(?:[-:]?(\d{2}))?)?(?:[T ](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
+ if(!m)return null;
+ const y=Number(m[1]),mo=Number(m[2]||1),d=Number(m[3]||1);
+ if(y<1900||y>new Date().getFullYear()||mo<1||mo>12||d<1||d>new Date(Date.UTC(y,mo,0)).getUTCDate()||Number(m[4]||0)>23||Number(m[5]||0)>59||Number(m[6]||0)>59)return null;
+ return m[1]+(m[2]?'-'+m[2]:'')+(m[3]?'-'+m[3]:'')+(m[4]?'T'+m[4]+':'+m[5]+':'+m[6]:'');
+}
+function galleryMetadataDate(buffer){
+ const v=new DataView(buffer),n=v.byteLength, dates=[[],[],[]];
+ const add=(rank,s)=>{const date=galleryValidDate(s);if(date)dates[rank].push(date);};
+ const ascii=(p,l)=>new TextDecoder('utf-8').decode(new Uint8Array(buffer,p,l));
+ function tiff(p,end){
+  try{
+   if(p+8>end)return;const order=ascii(p,2);if(order!=='II'&&order!=='MM')return;
+   const le=order==='II',u16=q=>v.getUint16(q,le),u32=q=>v.getUint32(q,le);
+   if(u16(p+2)!==42)return;
+   function tag(off,id){const q=p+off;if(q<p||q+2>end)return null;const count=u16(q);if(q+2+12*count>end)return null;for(let i=0;i<count;i++){const a=q+2+12*i;if(u16(a)===id)return a;}return null;}
+   function str(a){if(a===null||u16(a+2)!==2)return '';const len=u32(a+4),start=len<=4?a+8:p+u32(a+8);return len>0&&start>=p&&start+len<=end?ascii(start,len).replace(/\0.*$/s,''):'';}
+   const ex=tag(u32(p+4),0x8769);
+   if(ex!==null){const off=u32(ex+8);add(0,str(tag(off,0x9003)));add(2,str(tag(off,0x9004)));}
+  }catch(e){}
+ }
+ function xmp(s){
+  try{
+   const start=s.indexOf('<');if(start<0)return;
+   const xml=new DOMParser().parseFromString(s.slice(start).replace(/\0+$/,''),'application/xml');
+   const wanted=[['http://ns.adobe.com/exif/1.0/','DateTimeOriginal',0],['http://ns.adobe.com/photoshop/1.0/','DateCreated',1],['http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/','DateCreated',1],['http://ns.adobe.com/xap/1.0/','CreateDate',2],['http://ns.adobe.com/exif/1.0/','DateTimeDigitized',2]];
+   for(const [ns,name,rank] of wanted){for(const el of xml.getElementsByTagNameNS(ns,name))add(rank,el.textContent);for(const el of xml.getElementsByTagName('*'))if(el.hasAttributeNS(ns,name))add(rank,el.getAttributeNS(ns,name));}
+  }catch(e){}
+ }
+ function iptc(p,end){
+  for(let i=p;i+5<=end;i++){if(v.getUint8(i)!==0x1c||v.getUint8(i+1)!==2||v.getUint8(i+2)!==55)continue;const len=v.getUint16(i+3);if(len===8&&i+5+len<=end)add(1,ascii(i+5,len));}
  }
  try{
   if(n<12)return null;
-  if(v.getUint16(0)===0xffd8){let p=2;while(p+4<=n&&v.getUint8(p)===255){const marker=v.getUint8(p+1);if(marker===0xda||marker===0xd9)break;const len=v.getUint16(p+2);if(len<2||p+2+len>n)break;if(marker===0xe1&&len>=8&&ascii(p+4,6)==='Exif\0\0')return tiff(p+10);p+=2+len;}}
-  else if(ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP'){for(let p=12;p+8<=n;){const len=v.getUint32(p+4,true);if(p+8+len>n)break;if(ascii(p,4)==='EXIF')return tiff(p+8+(len>=6&&ascii(p+8,6)==='Exif\0\0'?6:0));p+=8+len+(len%2);}}
-  else if(v.getUint32(0)===0x89504e47){for(let p=8;p+12<=n;){const len=v.getUint32(p);if(p+12+len>n)break;if(ascii(p+4,4)==='eXIf')return tiff(p+8);p+=12+len;}}
- }catch(e){}return null;
+  if(v.getUint16(0)===0xffd8){let p=2;while(p+4<=n&&v.getUint8(p)===255){const marker=v.getUint8(p+1);if(marker===0xda||marker===0xd9)break;const len=v.getUint16(p+2),end=p+2+len;if(len<2||end>n)break;if(marker===0xe1&&len>=8&&ascii(p+4,6)==='Exif\0\0')tiff(p+10,end);else if(marker===0xe1&&ascii(p+4,Math.min(len-2,29)).startsWith('http://ns.adobe.com/xap/1.0/'))xmp(ascii(p+4,len-2));else if(marker===0xed)iptc(p+4,end);p=end;}}
+  else if(ascii(0,4)==='RIFF'&&ascii(8,4)==='WEBP'){for(let p=12;p+8<=n;){const len=v.getUint32(p+4,true),q=p+8,end=q+len;if(end>n)break;const type=ascii(p,4);if(type==='EXIF')tiff(q+(len>=6&&ascii(q,6)==='Exif\0\0'?6:0),end);else if(type==='XMP ')xmp(ascii(q,len));p=end+(len%2);}}
+  else if(v.getUint32(0)===0x89504e47){for(let p=8;p+12<=n;){const len=v.getUint32(p),q=p+8,end=q+len;if(end+4>n)break;const type=ascii(p+4,4);if(type==='eXIf')tiff(q,end);else if(type==='iTXt'){const raw=ascii(q,len);if(raw.startsWith('XML:com.adobe.xmp\0\0\0'))xmp(raw);}p=end+4;}}
+ }catch(e){}
+ for(const group of dates)if(group.length)return group[0];return null;
 }
-const galleryPhotos=[...new Map(Object.values(photoGalleryArchive).flat().map(p=>[p.src,p])).values()];
+function galleryCaptionDate(p,year){
+ const caption=p.caption||'';
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const m=caption.match(new RegExp('\\b('+months.join('|')+')\\s+(?:(\\d{1,2}),?\\s+)?(\\d{4})\\b','i'));
+ if(m){const month=months.findIndex(x=>x.toLowerCase()===m[1].toLowerCase())+1;const d=m[3]+'-'+String(month).padStart(2,'0')+(m[2]?'-'+m[2].padStart(2,'0'):'');return galleryValidDate(d);}
+ return galleryValidDate(year==='unknown'?null:year);
+}
+function galleryDateLabel(date){
+ if(!date)return 'Date Unknown';
+ const parts=date.split('T')[0].split('-');if(parts.length===1)return parts[0];
+ const value=new Date(Number(parts[0]),Number(parts[1])-1,Number(parts[2]||1));
+ return value.toLocaleDateString('en-US',{year:'numeric',month:'long',...(parts.length===3?{day:'numeric'}:{})});
+}
+const galleryPhotos=[...new Map(Object.entries(photoGalleryArchive).flatMap(([year,items])=>items.map(p=>[p.src,{...p,adminDate:galleryValidDate(p.adminDate)||galleryValidDate(p.date)||galleryCaptionDate(p,year)}]))).values()];
 function galleryOptions(){photoGalleryYear.replaceChildren();for(const key of ['all',...Object.keys(photoGalleryArchive).filter(k=>k!=='unknown').sort((a,b)=>Number(b)-Number(a)),...(photoGalleryArchive.unknown?.length?['unknown']:[])]){const o=document.createElement('option');o.value=key;o.textContent=key==='all'?'All Years':key==='unknown'?'Date Unknown':key;photoGalleryYear.append(o);}photoGalleryYear.value='all';}
-function renderPhotoGallery(){const year=photoGalleryYear.value;const target=document.getElementById('photo-gallery-content');target.replaceChildren();const photos=year==='all'?Object.keys(photoGalleryArchive).filter(key=>key!=='unknown').sort((a,b)=>Number(b)-Number(a)).concat('unknown').flatMap(key=>photoGalleryArchive[key]||[]):photoGalleryArchive[year]||[];if(!photos.length){const p=document.createElement('p');p.className='muted';p.textContent='No photographs have been posted for '+year+'.';target.appendChild(p);return;}const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px';photos.forEach(photo=>{const figure=document.createElement('figure');figure.style.margin='0';const img=document.createElement('img');img.src=photo.src;img.alt=photo.caption||'CECD photograph';img.loading='lazy';img.style.cssText='width:100%;height:300px;object-fit:contain;border-radius:8px;display:block';const caption=document.createElement('figcaption');caption.textContent=photo.caption||'';figure.append(img,caption);grid.appendChild(figure);});target.appendChild(grid);}
+function renderPhotoGallery(){const year=photoGalleryYear.value;const target=document.getElementById('photo-gallery-content');target.replaceChildren();const photos=year==='all'?Object.keys(photoGalleryArchive).filter(key=>key!=='unknown').sort((a,b)=>Number(b)-Number(a)).concat('unknown').flatMap(key=>photoGalleryArchive[key]||[]):photoGalleryArchive[year]||[];if(!photos.length){const p=document.createElement('p');p.className='muted';p.textContent='No photographs have been posted for '+year+'.';target.appendChild(p);return;}const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px';photos.forEach(photo=>{const figure=document.createElement('figure');figure.style.margin='0';const img=document.createElement('img');img.src=photo.src;img.alt=photo.caption||'CECD photograph';img.loading='lazy';img.style.cssText='width:100%;height:300px;object-fit:contain;border-radius:8px;display:block';const caption=document.createElement('figcaption');caption.textContent=photo.caption==='Date Unknown'?'':(photo.caption||'');const dateLine=document.createElement('div');dateLine.textContent=galleryDateLabel(photo.date);dateLine.style.cssText='font-size:14px;color:#526f80;margin-top:4px';caption.append(dateLine);figure.append(img,caption);grid.appendChild(figure);});target.appendChild(grid);}
 
 photoGalleryYear.addEventListener('change',renderPhotoGallery);
 photoGalleryYear.disabled=true;
 document.getElementById('photo-gallery-content').textContent='Reading original photograph dates…';
-Promise.all(galleryPhotos.map(async p=>{let date=null;try{const r=await fetch(p.src);if(r.ok)date=galleryExifDate(await r.arrayBuffer());}catch(e){}return {...p,date};})).then(photos=>{for(const k of Object.keys(photoGalleryArchive))delete photoGalleryArchive[k];for(const p of photos){const k=p.date?p.date.slice(0,4):'unknown';(photoGalleryArchive[k]??=[]).push(p);}for(const group of Object.values(photoGalleryArchive))group.sort((a,b)=>(b.date||'').localeCompare(a.date||''));galleryOptions();photoGalleryYear.disabled=false;renderPhotoGallery();});
+Promise.all(galleryPhotos.map(async p=>{let date=null;try{const r=await fetch(p.src);if(r.ok)date=galleryMetadataDate(await r.arrayBuffer());}catch(e){}return {...p,date:date||p.adminDate};})).then(photos=>{for(const k of Object.keys(photoGalleryArchive))delete photoGalleryArchive[k];for(const p of photos){const k=p.date?p.date.slice(0,4):'unknown';(photoGalleryArchive[k]??=[]).push(p);}for(const group of Object.values(photoGalleryArchive))group.sort((a,b)=>(b.date||'').localeCompare(a.date||''));galleryOptions();photoGalleryYear.disabled=false;renderPhotoGallery();});
 
 const memorialSearch=document.getElementById('memorial-search');
 const memorialToggle=document.getElementById('memorial-show-all');
