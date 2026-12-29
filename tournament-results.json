@@ -572,5 +572,71 @@
         }
       ]
     }
+  ],
+  [
+    "P14B",
+    "State Open – Doubles M/L",
+    "St. Cloud",
+    "Dec 28, 2026",
+    "",
+    [
+      [
+        "Men – Main",
+        "16 teams",
+        [
+          "Dean Myklejord / Michael Seyfer|Lakeland / Zephyrhills",
+          "Don McClenon / Chester Sines|Sebring / Avon Park",
+          "Larry Charbonneau / Rae Schneider|Zephyrhills / Sebring",
+          "Steve Shower / Dave Herrington|St. Cloud"
+        ]
+      ],
+      [
+        "Men – Consolation",
+        "",
+        [
+          "Steve Huntley / Dan Sanford|Betmar / Zephyrhills",
+          "Richard Lange / Butch Unger|Wickham Park / Vero Beach",
+          "Don Rood / Ron Dawson|Sebring",
+          "Jerry Branham / Robert Robinson|Zephyrhills / Hawthorne"
+        ]
+      ],
+      [
+        "Ladies – Main",
+        "10 teams",
+        [
+          "Ross Robertson / Kay Cramblit|Sebring",
+          "Carla Resh / Marie Collette|St. Cloud",
+          "Karen Milazzo / Fran Coggeshall|St. Cloud",
+          "Carol Wolf / Fran Bakker|Vero Beach / St. Cloud"
+        ]
+      ],
+      [
+        "Ladies – Consolation",
+        "",
+        [
+          "Anita Desmarais / Wendy Sanford|Betmar / Zephyrhills",
+          "Mona Clark / Laura Dean|Wickham Park",
+          "Gayle Schanck / Susan Lange|Wickham Park",
+          "Glenda Brake / Neta Den Otter|Zephyrhills"
+        ]
+      ]
+    ],
+    {
+      "photo": "tournament-P14B.jpg",
+      "names": [
+        "Dean Myklejord",
+        "Michael Seyfer"
+      ],
+      "additionalPhotos": [
+        {
+          "photo": "tournament-P14B-ladies.jpg",
+          "division": "Ladies Winners",
+          "names": [
+            "Ross Robertson",
+            "Kay Cramblit"
+          ]
+        }
+      ]
+    }
   ]
 ]
