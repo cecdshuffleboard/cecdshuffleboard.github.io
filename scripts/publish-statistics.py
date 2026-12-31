@@ -7,6 +7,7 @@ import argparse
 from collections import Counter, defaultdict
 from datetime import date
 from hashlib import sha256
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -18,6 +19,20 @@ GROUPS = {
     'Amateur Men': ('AM MEN MASTERS', 'AM', 'Men'),
     'Amateur Ladies': ('AM LADIES MASTERS', 'AM', 'Ladies'),
 }
+FALLBACK_IDS={'Pro Men':'test-pro-men','Pro Ladies':'test-pro-ladies','Amateur Men':'test-am-men','Amateur Ladies':'test-am-ladies'}
+def fallback_pattern(group):
+    return re.compile(r'(id="'+re.escape(FALLBACK_IDS[group])+r'"><div class="tablewrap"><table><thead>[\s\S]*?</thead><tbody>)([\s\S]*?)(</tbody>)')
+def fallback_rows(members):
+    return ''.join(f'<tr><td>{escape(n)}</td><td>{p:g}</td></tr>' for n,p in members[:25])
+def update_fallback(html,masters):
+    for group,members in masters.items():
+        html,count=fallback_pattern(group).subn(lambda m:m.group(1)+fallback_rows(members)+m.group(3),html,count=1)
+        require(count==1,f'Masters fallback table not found: {group}')
+    return html
+def check_fallback(html,masters):
+    for group,members in masters.items():
+        match=fallback_pattern(group).search(html)
+        require(match is not None and match.group(2)==fallback_rows(members),f'Masters initial-load table not reconciled: {group}')
 HOF_RE = re.compile(r'const data=(\[[\s\S]*?\]);(?=let unmatchedMasters)')
 MOVE_RE = re.compile(r'(script id="amateur-points-data">\(\(\)=>\{const rows=)(\[[\s\S]*?\]);')
 # Known report-name variant explicitly reconciled to the workbook roster.
@@ -102,6 +117,7 @@ def check_published(root):
     masters,hof,move,results=snapshot(root)
     receipt=json.loads((root/'statistics-publication.json').read_text(encoding='utf-8'))
     summary=stats_summary(masters,hof,move)
+    check_fallback((root/'index.html').read_text(encoding='utf-8'),masters)
     require(summary==receipt['totals'], 'Published totals do not match the reconciled workbook receipt.')
     require(digest([masters,hof,move])==receipt['statistics_digest'], 'Statistical records changed after validation.')
     require(digest(report_snapshot(results))==receipt['results_digest'], 'Tournament placements changed after the last workbook reconciliation. Rebuild statistics from the current authoritative workbook before publishing.')
@@ -240,6 +256,8 @@ def generate(root, workbook, as_of):
     require(n==1,'Unable to update Move-Up data.')
     new_html=re.sub(r'Source: CECD Record Keeper V28 \(verified [^)]+\)',f'Source: CECD Record Keeper V28 (verified {display_date})',new_html,count=1)
     new_html=re.sub(r'masters-standings\.json\?rev=[0-9]+', 'masters-standings.json?rev='+as_of.replace('-',''),new_html)
+    new_html=update_fallback(new_html,masters)
+    check_fallback(new_html,masters)
     require(get_arrays(new_html)==(hof,move),'Generated statistics do not parse.')
     receipt={
         'publication_date':as_of, 'season':'2026–2027','workbook':workbook.name,
