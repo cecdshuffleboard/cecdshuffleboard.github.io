@@ -1,0 +1,28 @@
+name: Validate CECD statistical publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - masters-standings.json
+      - tournament-results.json
+      - statistics-publication.json
+      - scripts/publish-statistics.py
+      - .github/workflows/check-statistics.yml
+  pull_request:
+    paths:
+      - index.html
+      - masters-standings.json
+      - tournament-results.json
+      - statistics-publication.json
+      - scripts/publish-statistics.py
+      - .github/workflows/check-statistics.yml
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check reconciliation receipt
+        run: python3 scripts/publish-statistics.py --check-published

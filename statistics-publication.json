@@ -1,0 +1,28 @@
+{
+  "publication_date": "2026-12-31",
+  "season": "2026–2027",
+  "workbook": "CECD V28 - Results History - Active Roster - P14B.xlsm",
+  "workbook_sha256": "22ed325a8c7124b8e26db30c5a70d2fe40fce213566a4f99b4c664b417e5a480",
+  "validated_entries": 242,
+  "current_season_move_up": 49.75,
+  "latest_posted_event": "P14B",
+  "latest_event_cecd_placements": 14,
+  "latest_event_masters_points": 40,
+  "statistics_digest": "9ed06ca62d5fea6dd5f7b4091879c31966583dc94d98499061fb9a6b718adda5",
+  "results_digest": "73d07661de93b98ca92b0547e0fa9affcbb1a94fa0ed5b472c4116ed775e2b46",
+  "totals": {
+    "masters_by_division": {
+      "Pro Men": 227,
+      "Pro Ladies": 198,
+      "Amateur Men": 223,
+      "Amateur Ladies": 102
+    },
+    "masters_players": 76,
+    "masters_ytd": 750,
+    "hof_players": 200,
+    "hof_ytd": 750,
+    "hof_lifetime": 19188,
+    "move_up_players": 78,
+    "move_up_cumulative": 108.5
+  }
+}
