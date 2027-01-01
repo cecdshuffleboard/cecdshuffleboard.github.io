@@ -167,6 +167,49 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     #shuffler-court-v3 .shot-tools .position-group{gap:4px;}
     #shuffler-court-v3 .game-side select,#shuffler-court-v3 .shot-tools select{width:100%;max-width:100%;}
     @media(min-width:760px){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,600px) minmax(210px,300px);justify-content:center;}#shuffler-court-v3 .court-figure{grid-column:1;grid-row:1;}#shuffler-court-v3 .game-side{grid-column:2;grid-row:1 / span 2;}#shuffler-court-v3 .shot-tools{grid-column:1;grid-row:2;}}
+    /* Responsive compact play area. The SVG viewBox and world geometry stay unchanged. */
+    #shuffler-court-v3 .game-layout{gap:10px;}
+    #shuffler-court-v3 .shot-tools{padding:10px;gap:8px;}
+    #shuffler-court-v3 .game-turn{padding:7px 9px;line-height:1.25;}
+    #shuffler-court-v3 .form-label{font-size:15px;}
+    #shuffler-court-v3 .form-select{font-size:16px;min-width:0;padding:8px 7px;}
+    #shuffler-court-v3 .shot-select-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(90px,.85fr);align-items:end;gap:8px;}
+    #shuffler-court-v3 .shot-select-row label{display:grid;gap:4px;min-width:0;}
+    #shuffler-court-v3 .shot-select-row button{font-size:14px;padding:5px 6px;line-height:1.15;width:100%;}
+    #shuffler-court-v3 .shot-tools .position-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+    #shuffler-court-v3 .position-row{gap:2px;min-width:0;}
+    #shuffler-court-v3 .position-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;line-height:1.15;font-size:14px;}
+    #shuffler-court-v3 .position-label output{font-size:13px;white-space:nowrap;}
+    #shuffler-court-v3 .form-range{min-height:44px;}
+    #shuffler-court-v3 .shot-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    #shuffler-court-v3 .shot-actions button{width:100%;min-width:0;padding:7px 8px;}
+    #shuffler-court-v3 #scv3-feedback{font-size:14px;line-height:1.3;overflow-wrap:anywhere;}
+    #shuffler-court-v3 .game-side{padding:10px;gap:9px;}
+    #shuffler-court-v3 .game-side label{gap:4px;}
+    #shuffler-court-v3 .game-side button,#shuffler-court-v3 .game-side select{min-height:44px;}
+    #shuffler-court-v3 .game-nav button{min-width:44px;}
+    #shuffler-court-v3 .game-help{border-top:1px solid #cbdce6;}
+    #shuffler-court-v3 .game-help summary{cursor:pointer;display:list-item;min-height:44px;padding:12px 0;font-weight:700;color:#083456;}
+    #shuffler-court-v3 .game-help p{font-size:14px;margin:0 0 8px;line-height:1.4;}
+    @media(min-width:700px){
+      #shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,600px) minmax(0,300px);justify-content:center;}
+      #shuffler-court-v3 .court-figure{grid-column:1;grid-row:1;}
+      #shuffler-court-v3 .shot-tools{grid-column:1;grid-row:2;}
+      #shuffler-court-v3 .game-side{grid-column:2;grid-row:1 / span 2;}
+    }
+    @media(min-width:700px) and (orientation:portrait){
+      #shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw)) minmax(0,300px);}
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw,max(300px,calc(69.3dvh - 275px)))) minmax(0,300px);}}
+      #shuffler-court-v3 .shot-select-row{gap:6px;}
+      #shuffler-court-v3 .shot-select-row label{font-size:14px;}
+      #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
+      #take-the-shot>.heading{margin:2px auto 10px;}
+    }
+    @media(max-width:420px){
+      #shuffler-court-v3 .shot-select-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+      #shuffler-court-v3 .shot-select-row button{grid-column:1 / -1;}
+      #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
+    }
   </style>
 <div class="game-layout"><div class="court-figure">
     <svg class="court-drawing" id="scv3-svg" viewBox="0 0 140 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shuffleboard court with eight movable discs and cumulative scoreboard.">
@@ -222,22 +265,17 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
         <text id="scv3-total-black" x="97" y="195">0</text><text id="scv3-total-yellow" x="122" y="195">0</text>
       </g>
     </svg>
-<p class="text-small text-muted" style="margin-top:6px">Middle court shortened for display. Shot geometry uses the full 39-foot playing length.</p></div>
+</div>
   <div class="shot-tools" aria-label="Shooting controls">
     <div id="scv3-turn-main" class="game-turn" aria-live="polite">Frame 1 · Yellow to shoot</div>
-    <div class="court-controls">
+    <div class="shot-select-row">
       <label class="form-label">Shooting disc
         <select id="scv3-shooter" class="form-select"><option value="7">Yellow 4</option></select>
       </label>
       <label class="form-label">Aim at
         <select id="scv3-target" class="form-select"><option value="0">Black 1</option><option value="1">Black 2</option><option value="point">Court point</option></select>
       </label>
-    </div>
-    <div class="shot-actions">
-      <button type="button" class="shot-secondary" id="scv3-aim" aria-pressed="false">Tap target on court</button>
-      <label class="form-label shot-speed">Animation speed
-        <select id="scv3-speed" class="form-select"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
-      </label>
+      <button type="button" class="shot-secondary" id="scv3-aim" aria-pressed="false">Tap target</button>
     </div>
 <div id="scv3-practice-edit" hidden>  <div class="court-controls">
     <label class="form-label">Select disc
@@ -268,7 +306,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     </div>
     <button type="button" class="action" id="scv3-next" hidden>Next Frame</button>
     <p id="scv3-feedback" role="status" aria-live="polite">Select a shooting disc and aim.</p>
-    <p class="shot-note">The dashed line shows aim and the orange ring shows the predicted stop. First contact stops the moving disc; ricochets are not simulated yet.</p>
+
   </div>
 <aside class="game-side" aria-label="Game information and settings">
     <p id="scv3-frame-result" role="status" aria-live="polite"></p>
@@ -283,7 +321,15 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <button type="button" class="shot-secondary" id="scv3-new">New Game</button>
     <button type="button" class="shot-secondary" id="scv3-mode">Practice setup</button>
     <button type="button" class="shot-secondary" id="scv3-reset" hidden>Reset practice scenario</button>
-    <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Drag the active disc or use the sliders, then tap a target. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
+    <label class="form-label shot-speed">Animation speed
+      <select id="scv3-speed" class="form-select"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
+    </label>
+    <details class="game-help">
+      <summary>Instructions</summary>
+      <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Drag the active disc or use the sliders, then tap a target. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
+      <p class="text-small text-muted">The dashed line shows aim and the orange ring shows the predicted stop. First contact stops the moving disc; ricochets are not simulated yet.</p>
+      <p class="text-small text-muted">Middle court shortened for display. Shot geometry uses the full 39-foot playing length.</p>
+    </details>
 </aside></div><script>
 (() => {
   const root=document.getElementById('shuffler-court-v3'), $=id=>root.querySelector('#scv3-'+id);
@@ -410,7 +456,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     lane.setAttribute('d',show?pathD(displayRoute(plan.start,plan.finish)):'');
     for(const [el,p] of [[dot,plan?.aim],[stop,plan?.finish]]){el.toggleAttribute('hidden',!show);if(show){const $p=screen(p);el.setAttribute('cx',$p.x);el.setAttribute('cy',$p.y);}}
     $('aim').setAttribute('aria-pressed',String(aimMode));svg.classList.toggle('is-aiming',aimMode);
-    $('aim').textContent=aimMode?'Cancel target selection':'Tap target on court';
+    $('aim').textContent=aimMode?'Cancel aim':'Tap target';
     $('shoot').disabled=running||aimMode||!plan;
     $('undo').disabled=running||!priorShot;
     for(const id of ['shooter','target','aim','speed','disc','status','x','y','mode','new','reset'])$(id).disabled=running;
@@ -473,7 +519,16 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('target').addEventListener('change',()=>{
     if(running)return;feedback='';if($('target').value==='point'){if(!target.p)target={p:{x:54,y:36}};aimMode=true;}else{target={i:Number($('target').value)};aimMode=false;}render();
   });
-  $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;feedback='';render();if(aimMode)svg.scrollIntoView({block:'center',behavior:'auto'});});
+  $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;feedback='';render();if(aimMode)ensureCourtVisible();});
+  function ensureCourtVisible(){
+    if(typeof window==='undefined')return;
+    const box=svg.getBoundingClientRect(), viewport=window.visualViewport;
+    const top=viewport?viewport.offsetTop:0,height=viewport?viewport.height:window.innerHeight;
+    if(box.top>=top-1&&box.bottom<=top+height+1)return;
+    const layout=root.getBoundingClientRect();
+    if(layout.height<=height-8)root.scrollIntoView({block:'start',behavior:'auto'});
+    else svg.scrollIntoView({block:'nearest',behavior:'auto'});
+  }
   function point(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
   svg.addEventListener('pointerdown',e=>{
     if(running||!e.isPrimary||e.button!==0||(mode==='game'&&complete()))return;
@@ -494,7 +549,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('shoot').addEventListener('click',()=>{
     const plan=planShot();if(running||aimMode||!plan)return;
     const i=shooter;priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target}};
-    selected=i;running=true;feedback=name(i)+' in motion…';render();svg.scrollIntoView({block:'center',behavior:'auto'});
+    selected=i;running=true;feedback=name(i)+' in motion…';render();ensureCourtVisible();
     const route=displayRoute(plan.start,plan.finish),duration=({slow:3400,normal:2100,fast:1100})[$('speed').value]||2100;
     let started=null;
     function tick(now){
