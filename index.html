@@ -409,7 +409,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <details class="game-help">
       <summary>Instructions</summary>
       <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
-      <p class="text-small text-muted">Disc calls appear after all discs stop: G = good (positive points), X = no score (on a line or outside the scoring area), −10 = ten off. Turn them off at any time between shots. The main scoreboard updates only at the end of each frame.</p>
+      <p class="text-small text-muted">Disc calls appear after all discs stop: G = good (positive points), X = no score (on a line or outside the scoring area), −10 = ten off. Turn them off at any time between shots. The main scoreboard updates only at the end of each frame. A white circle around a scoreboard number indicates a negative cumulative score.</p>
       <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. On an ideal court, normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
       <p class="text-small text-muted">Choose a court condition before the first shot: Ideal (no drift), Easy (slight), Intermediate (moderate), or Challenging (substantial). The court's drift is consistent for the game, reversing in your view at the opposite end. Learn the direction through play, or compare conditions in Practice setup.</p>
       <p class="text-small text-muted">Middle court shortened for display. Motion follows the displayed court; scoring areas and discs retain their actual proportions. The simulated weight, friction and drift are not yet calibrated to real court surfaces.</p>
@@ -505,11 +505,18 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       const n=scorePage*16+j+1, side=j<8?0:1, row=j%8, base=side*24;
       const entry=history[n-1];
       if(entry)for(const [k,c] of ['yellow','black'].entries()){
-        const el=document.createElementNS(ns,'text'),str=String(entry.totals[c]);
-        // Maximize the white score type while keeping signed and three-digit totals within their cells.
-        const width=[...str].reduce((w,ch)=>w+(ch==='-'?.35:.57),0);
-        const size=Math.min(9.4,10.6/width);
-        el.setAttribute('x',94+base+12*k);el.setAttribute('y',30+14*row+size*.35);el.setAttribute('font-size',size.toFixed(2));el.textContent=str;rows.push(el);
+        const value=entry.totals[c],negative=value<0,str=String(Math.abs(value));
+        const el=document.createElementNS(ns,'text'),x=94+base+12*k,y=30+14*row;
+        // Traditional chalk notation: a white circle means a negative cumulative score.
+        const width=str.length*.57,size=Math.min(9.4,(negative?8.6:10.6)/width);
+        el.setAttribute('x',x);el.setAttribute('y',y+size*.35);el.setAttribute('font-size',size.toFixed(2));el.textContent=str;
+        if(negative){
+          const group=document.createElementNS(ns,'g'),ring=document.createElementNS(ns,'circle');
+          group.setAttribute('aria-label',c+' score minus '+str);
+          ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r','5.35');
+          ring.setAttribute('stroke','white');ring.setAttribute('stroke-width','.35');ring.setAttribute('fill','none');
+          group.replaceChildren(ring,el);rows.push(group);
+        }else rows.push(el);
       }
       if(side===1){
         const bar=document.createElementNS(ns,'rect');bar.setAttribute('x',111);bar.setAttribute('y',23+14*row);bar.setAttribute('width',1);bar.setAttribute('height',14);
