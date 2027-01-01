@@ -312,7 +312,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
         <output for="scv3-x" id="scv3-x-value" class="tabular-nums">54.00 in</output>
         <button type="button" class="shot-secondary" id="scv3-x-plus" aria-label="Move right one quarter inch">+</button>
       </div>
-      <input id="scv3-x" class="form-range" type="range" min="3" max="69" step=".25" value="54">
+      <input id="scv3-x" class="form-range" type="range" autocomplete="off" min="3" max="69" step=".25" value="54">
     </div>
     <div class="form-label position-row" id="scv3-y-row">
       <label for="scv3-y" class="position-label">Forward / backward</label>
@@ -321,7 +321,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
         <output for="scv3-y" id="scv3-y-value" class="tabular-nums">36.00 in</output>
         <button type="button" class="shot-secondary" id="scv3-y-plus" aria-label="Move backward one quarter inch">+</button>
       </div>
-      <input id="scv3-y" class="form-range" type="range" min="3" max="159" step=".25" value="36">
+      <input id="scv3-y" class="form-range" type="range" autocomplete="off" min="3" max="159" step=".25" value="36">
     </div>
   </div>
     <div class="shot-actions">
@@ -565,7 +565,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('adjust-disc').addEventListener('click',()=>{if(!running){positionMode='disc';aimMode=false;feedback='';render();}});
   $('x').addEventListener('input',()=>adjustPosition('x'));
   $('y').addEventListener('input',()=>adjustPosition('y'));
-  for(const axis of ['x','y'])for(const [suffix,delta] of [['minus',-.25],['plus',.25]])$(axis+'-'+suffix).addEventListener('click',()=>adjustPosition(axis,Number($(axis).value)+delta));
+  for(const axis of ['x','y'])for(const [suffix,delta] of [['minus',-.25],['plus',.25]])$(axis+'-'+suffix).addEventListener('click',()=>{const point=positionMode==='aim'?aimPoint():discs[selected];adjustPosition(axis,point[axis]+delta);});
   $('shooter').addEventListener('change',()=>{if(!running&&$('shooter').value!==''){shooter=Number($('shooter').value);selected=shooter;feedback='';render();}});
   $('target').addEventListener('change',()=>{
     if(running)return;feedback='';positionMode='aim';if($('target').value==='point'){if(!target.p){const p=aimPoint();target={p:{x:bound(p.x,3,69),y:bound(p.y,3,159)}};}aimMode=false;}else{target={i:Number($('target').value)};aimMode=false;}render();
@@ -626,6 +626,8 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('reset').addEventListener('click',()=>{if(!running&&mode==='practice')practice();});
   $('format').addEventListener('change',()=>{if(!running&&mode==='game'&&frameNo===1&&!shots&&!history.length)format=$('format').value;});
   newGame();
+  // Browsers may restore stale range values during navigation. Sync them to the game state after pageshow.
+  if(typeof window!=='undefined')window.addEventListener('pageshow',()=>requestAnimationFrame(()=>render()));
 })();
 
 </script></div></section><section id="admin" class="hidden"><div class="heading"><h2>CECD Administration</h2><p>Website Administration · 2026–2027</p></div><div id="admin-login" class="panel" style="max-width:520px;margin:25px auto"><h3>Administrator Password</h3><p>Enter the administrator password to open Website Administration.</p><form id="admin-login-form"><label for="admin-password">Password</label><input id="admin-password" type="password" autocomplete="current-password" required style="margin:10px 0 15px"><button class="action" type="submit">Open Administration</button><p id="admin-error" role="alert" style="color:#a22121"></p></form><p class="muted" id="admin-setup-info" hidden>The administrator’s new password must be set up once.</p></div><div id="admin-dashboard" class="hidden"><div class="panel"><button class="action" id="admin-logout">Sign Out</button><h3>Administration</h3><p>Tournament statistics are maintained exclusively in the CECD workbook.</p> <button class="action" id="edit-photos">Photo Gallery Editor</button> <button class="action" id="edit-notices">Website Announcements</button><div id="photo-editor" class="hidden"><h3>Photo Gallery Editor</h3><label>Filter <select id="photo-filter"><option value="all">All photographs</option><option value="names">Missing names</option><option value="dates">Missing dates</option><option value="removed">Removed photos</option></select></label><p id="photo-counter" aria-live="polite"></p><label for="photo-picker">Select photograph</label><select id="photo-picker" style="width:100%;margin:8px 0 20px"></select><p id="photo-removal-status" role="status" style="color:#a22121;font-weight:700" hidden></p><img id="photo-preview" style="width:100%;max-height:350px;object-fit:contain"><p id="photo-original-date"></p><div class="formgrid"><label>Front row names<input id="photo-front" maxlength="500"></label><label>Back row names<input id="photo-back" maxlength="500"></label><label>Administrator date<input type="date" id="photo-date"></label><label>Description / caption<textarea id="photo-caption" maxlength="2000"></textarea></label></div><button class="action" id="photo-prev">Previous</button> <button class="action" id="photo-next">Next</button> <button class="action" id="photo-save" type="button">Save &amp; Publish</button> <button class="action" id="photo-remove" style="background:#a22121" type="button">Remove Photo</button><p id="photo-publish-status" role="status" aria-live="polite" style="font-weight:600"></p><p id="photo-service-warning" class="muted" hidden></p></div><div id="notice-editor" class="hidden"><h3>Website Announcements</h3><select id="notice-select"></select><div class="formgrid"><label>Title<input id="notice-title"></label><label>Message<textarea id="notice-text"></textarea></label><label>Start date<input type="date" id="notice-start"></label><label>Expiration date<input type="date" id="notice-end"></label><label>Link (optional)<input id="notice-link"></label><label>Link label<input id="notice-label"></label></div><button class="action" id="notice-save">Save Changes</button> <button class="action" id="notice-delete">Remove Announcement</button><p>Announcement publishing continues to use the existing draft workflow.</p><button class="action" id="admin-export" type="button">Copy Announcement Changes for ChatGPT</button><p id="admin-status" role="status" aria-live="polite"></p><div id="admin-copy-fallback" hidden><label for="admin-copy-text">Copy this message manually and paste it into ChatGPT.</label><textarea id="admin-copy-text" readonly style="width:100%;min-height:140px"></textarea></div></div></div></div></section><section id="partners" class="hidden">
