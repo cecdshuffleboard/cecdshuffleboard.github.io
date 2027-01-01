@@ -346,6 +346,9 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <label class="form-label">Game format
       <select id="scv3-format" class="form-select"><option value="75">75 points</option><option value="16">16 frames</option></select>
     </label>
+    <label class="form-label" for="scv3-condition">Court condition
+      <select id="scv3-condition" class="form-select" autocomplete="off"><option value="ideal" selected>Ideal</option><option value="easy">Easy</option><option value="intermediate">Intermediate</option><option value="challenging">Challenging</option></select>
+    </label>
     <button type="button" class="shot-secondary" id="scv3-new">New Game</button>
     <button type="button" class="shot-secondary" id="scv3-mode">Practice setup</button>
     <button type="button" class="shot-secondary" id="scv3-reset" hidden>Reset practice scenario</button>
@@ -355,11 +358,12 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <details class="game-help">
       <summary>Instructions</summary>
       <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
-      <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. Normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
-      <p class="text-small text-muted">Middle court shortened for display. Motion follows the displayed court; scoring areas and discs retain their actual proportions. The simulated weight and friction are not yet calibrated to real court surfaces.</p>
+      <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. On an ideal court, normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
+      <p class="text-small text-muted">Choose a court condition before the first shot: Ideal (no drift), Easy (slight), Intermediate (moderate), or Challenging (substantial). The court's drift is consistent for the game, reversing in your view at the opposite end. Learn the direction through play, or compare conditions in Practice setup.</p>
+      <p class="text-small text-muted">Middle court shortened for display. Motion follows the displayed court; scoring areas and discs retain their actual proportions. The simulated weight, friction and drift are not yet calibrated to real court surfaces.</p>
     </details>
 </aside></div><script src="vendor/matter-0.20.0.min.js"></script>
-<script src="vendor/shuffleboard-physics-v9.js"></script>
+<script src="vendor/shuffleboard-physics-v10.js"></script>
 <script>
 (() => {
   const root=document.getElementById('shuffler-court-v3'), $=id=>root.querySelector('#scv3-'+id);
@@ -369,6 +373,9 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   const original=[{s:'court',x:48,y:35},{s:'court',x:47,y:93},{s:'out',x:20,y:145},{s:'out',x:28,y:145},{s:'out',x:44,y:145},{s:'out',x:52,y:145},{s:'out',x:60,y:145},{s:'shooting',x:66,y:9}];
   const snap=n=>Math.round(n*4)/4, bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,snap(n)));
   const clone=ds=>ds.map(d=>({...d}));
+  const driftLevels={ideal:0,easy:1.5,intermediate:4,challenging:8};
+  let courtCondition='ideal',courtDirection=1;
+  const driftAcceleration=()=>driftLevels[courtCondition]*courtDirection*(mode==='game'&&frameNo%2===0?-1:1);
   let mode='game', format='75', frameNo=1, shots=0, totals={yellow:0,black:0}, history=[], winner=null, tieUntil=0, scorePage=0;
   let discs=[], selected=4, shooter=4, target={p:{x:54,y:36}}, positionMode='aim', aimMode=false, running=false, drag=null, priorShot=null, feedback='';
   const lead=()=>Math.floor((frameNo-1)/2)%2===0?'yellow':'black';
@@ -384,7 +391,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   const pointAt=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
   const pathD=ps=>ps.map((p,i)=>(i?'L':'M')+p.x.toFixed(4)+' '+p.y.toFixed(4)).join(' ');
   const shotWeight=()=>Number($('weight').value)||100;
-  // Motion uses the compressed display coordinates to preserve the visually straight path.
+  // Motion uses display coordinates; the ideal court is straight and other conditions drift.
   function planShot(){
     if(shooter===null||discs[shooter].s!=='shooting'||(mode==='game'&&(complete()||color(shooter)!==active())))return null;
     const start=center(discs[shooter]),aim=aimPoint();if(!aim)return null;
@@ -473,6 +480,8 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     $('shooter').disabled=running||shooter===null;$('target').disabled=running||shooter===null;$('aim').disabled=running||shooter===null;
     $('adjust-aim').disabled=running||shooter===null;
     $('format').disabled=running||mode==='practice'||(frameNo!==1||shots!==0||history.length>0);
+    $('condition').value=courtCondition;
+    $('condition').disabled=running||(mode==='game'&&(frameNo!==1||shots!==0||history.length>0));
     $('next').hidden=mode!=='game'||!complete()||!!winner;$('next').disabled=running;
     $('feedback').textContent=feedback||(!globalThis.ShuffleboardPhysics?'Physics engine could not load. Reload the page.':aimMode?'Tap the desired stopping point on the court.':plan?'Ready to shoot.':'');
   }
@@ -514,7 +523,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     shots=0;discs=fresh();selected=lead()==='yellow'?4:0;shooter=selected;target={p:{x:54,y:36}};positionMode='aim';aimMode=false;priorShot=null;feedback='';scorePage=Math.floor((frameNo-1)/16);render();
   }
   function newGame(){
-    mode='game';format=$('format').value;frameNo=1;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;setupFrame();
+    mode='game';format=$('format').value;courtCondition=$('condition').value in driftLevels?$('condition').value:'ideal';courtDirection=Math.random()<.5?-1:1;frameNo=1;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;setupFrame();
   }
   function practice(){
     mode='practice';frameNo=1;shots=0;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;discs=clone(original);selected=0;shooter=7;target={i:0};positionMode='disc';aimMode=false;priorShot=null;feedback='';render();
@@ -590,7 +599,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       feedback='Separate overlapping court discs before shooting.';render();return;
     }
     let simulation;
-    try{simulation=globalThis.ShuffleboardPhysics.simulateShot(discs,i,aimPoint(),shotWeight());}
+    try{simulation=globalThis.ShuffleboardPhysics.simulateShot(discs,i,aimPoint(),shotWeight(),driftAcceleration());}
     catch(error){feedback='Could not take shot: '+error.message;render();return;}
     priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target},positionMode};
     selected=i;running=true;feedback=name(i)+' in motion…';render();ensureCourtVisible();
@@ -628,6 +637,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('mode').addEventListener('click',()=>{if(running)return;if(mode==='practice')newGame();else if((!shots&&!history.length)||confirm('Leave the current game and open practice setup?'))practice();});
   $('reset').addEventListener('click',()=>{if(!running&&mode==='practice')practice();});
   $('format').addEventListener('change',()=>{if(!running&&mode==='game'&&frameNo===1&&!shots&&!history.length)format=$('format').value;});
+  $('condition').addEventListener('change',()=>{if(!running&&(mode==='practice'||(frameNo===1&&!shots&&!history.length))&&$('condition').value in driftLevels){courtCondition=$('condition').value;feedback='';render();}});
   newGame();
   // Browsers may restore stale range values during navigation. Sync them to the game state after pageshow.
   if(typeof window!=='undefined')window.addEventListener('pageshow',()=>requestAnimationFrame(()=>render()));
