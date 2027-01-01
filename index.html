@@ -228,7 +228,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       <rect x="4" y="4" width="72" height="162" fill="#285b42"/>
       <path d="M4 4 H76 M4 22 H76 M4 22 L40 130 L76 22 M16 58 H64 M28 94 H52 M40 22 V94 M4 166 H76" stroke="#fff" stroke-width=".875" fill="none"/>
       <path d="M38.5 4.5 L40 21.5 L41.5 4.5" stroke="#fff" stroke-width=".25" fill="none"/>
-      <g fill="#fff" font-family="Arial,sans-serif" font-size="5.5" font-weight="500" text-anchor="middle">
+      <g fill="#fff" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="middle">
         <text x="24" y="15">10</text><text x="55" y="15">OFF</text>
         <text x="23" y="43">7</text><text x="57" y="43">7</text>
         <text x="32" y="78">8</text><text x="48" y="78">8</text><text x="40" y="109">10</text>
@@ -262,18 +262,12 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       </g>
       <path d="M85 23 H88 V51 H85 Z M85 79 H88 V107 H85 Z" fill="#f4d13c"/>
       <path d="M85 51 H88 V79 H85 Z M85 107 H88 V135 H85 Z" fill="#171717"/>
-      <g id="scv3-score-rows" font-family="Arial,sans-serif" text-anchor="middle" fill="white" font-size="6.5" font-weight="500"></g>
+      <g id="scv3-score-rows" font-family="Arial,sans-serif" text-anchor="middle" fill="white" font-size="9.4" font-weight="700"></g>
       <g id="scv3-score-bars"></g>
       <text x="110" y="149" text-anchor="middle" font-family="Arial,sans-serif" font-size="4" fill="var(--foreground)">DISCS REMAINING</text>
       <circle cx="97" cy="157" r="3" fill="#151515"/><circle cx="122" cy="157" r="3" fill="#f4d13c"/>
       <g font-family="Arial,sans-serif" text-anchor="middle" font-size="7" font-weight="500" fill="var(--foreground)">
         <text id="scv3-black-left" x="97" y="167">4</text><text id="scv3-yellow-left" x="122" y="167">4</text>
-      </g>
-      <text x="110" y="178" text-anchor="middle" font-family="Arial,sans-serif" font-size="4" fill="var(--foreground)">GAME SCORE</text>
-      <rect x="85" y="181" width="51" height="16" rx="1" fill="#285b42"/>
-      <circle cx="97" cy="185" r="2" fill="#151515" stroke="#fff" stroke-width=".2"/><circle cx="122" cy="185" r="2" fill="#f4d13c"/>
-      <g font-family="Arial,sans-serif" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">
-        <text id="scv3-total-black" x="97" y="195">0</text><text id="scv3-total-yellow" x="122" y="195">0</text>
       </g>
     </svg>
 </div>
@@ -452,7 +446,10 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       const entry=history[n-1];
       if(entry)for(const [k,c] of ['yellow','black'].entries()){
         const el=document.createElementNS(ns,'text'),str=String(entry.totals[c]);
-        el.setAttribute('x',94+base+12*k);el.setAttribute('y',32+14*row);el.setAttribute('font-size',str.length>3?'4.3':str.length===3?'5.3':'6.5');el.textContent=str;rows.push(el);
+        // Maximize the white score type while keeping signed and three-digit totals within their cells.
+        const width=[...str].reduce((w,ch)=>w+(ch==='-'?.35:.57),0);
+        const size=Math.min(9.4,10.6/width);
+        el.setAttribute('x',94+base+12*k);el.setAttribute('y',30+14*row+size*.35);el.setAttribute('font-size',size.toFixed(2));el.textContent=str;rows.push(el);
       }
       if(side===1){
         const bar=document.createElementNS(ns,'rect');bar.setAttribute('x',111);bar.setAttribute('y',23+14*row);bar.setAttribute('width',1);bar.setAttribute('height',14);
@@ -460,7 +457,6 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       }
     }
     $('score-rows').replaceChildren(...rows);$('score-bars').replaceChildren(...bars);
-    $('total-yellow').textContent=totals.yellow;$('total-black').textContent=totals.black;
     $('page-label').textContent='Frames '+(scorePage*16+1)+'–'+(scorePage*16+16);
     $('page-prev').disabled=running||scorePage===0;
     $('page-next').disabled=running||scorePage>=Math.floor((frameNo-1)/16);
