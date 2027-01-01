@@ -145,6 +145,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     #shuffler-court-v3 .shot-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap;}
     #shuffler-court-v3 .shot-actions>*{flex:1 1 190px;min-width:0;}
     #shuffler-court-v3 .shot-speed{display:grid;gap:5px;}
+    #shuffler-court-v3 .shot-weight{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;}
     #shuffler-court-v3 .shot-secondary{border:1px solid #7f9cae;color:#083456;background:#f6fbff;border-radius:6px;padding:10px 12px;min-height:44px;font:700 16px Arial,Helvetica,sans-serif;cursor:pointer;}
     #shuffler-court-v3 .shot-secondary[aria-pressed="true"]{background:#07577d;color:white;}
     #shuffler-court-v3 button:disabled{opacity:.5;cursor:not-allowed;}
@@ -199,14 +200,14 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     }
     @media(min-width:700px) and (orientation:portrait){
       #shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw)) minmax(0,300px);}
-      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw,max(300px,calc(69.3dvh - 330px)))) minmax(0,300px);}}
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw,max(300px,calc(69.3dvh - 360px)))) minmax(0,300px);}}
       #shuffler-court-v3 .shot-select-row{gap:6px;}
       #shuffler-court-v3 .shot-select-row label{font-size:14px;}
       #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
       #take-the-shot>.heading{margin:2px auto 10px;}
     }
     @media(min-width:700px) and (orientation:landscape){
-      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(600px,max(300px,calc(69.3dvh - 275px)))) minmax(0,300px);}}
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(600px,max(300px,calc(69.3dvh - 305px)))) minmax(0,300px);}}
     }
     @media(max-width:420px){
       #shuffler-court-v3 .shot-select-row{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -324,6 +325,9 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       <input id="scv3-y" class="form-range" type="range" autocomplete="off" min="3" max="159" step=".25" value="36">
     </div>
   </div>
+    <label class="form-label shot-weight">Shot weight
+      <select id="scv3-weight" class="form-select"><option value="70">Light (70%)</option><option value="100" selected>Normal (100%)</option><option value="130">Firm (130%)</option><option value="170">Hard (170%)</option><option value="200">Very hard (200%)</option></select>
+    </label>
     <div class="shot-actions">
       <button type="button" class="action" id="scv3-shoot">Take the Shot</button>
       <button type="button" class="shot-secondary" id="scv3-undo" disabled>Undo shot</button>
@@ -351,10 +355,12 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <details class="game-help">
       <summary>Instructions</summary>
       <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
-      <p class="text-small text-muted">During play, only the selected target is shown, without a predicted path or stopping point. Practice setup retains the aim guide. First contact stops the moving disc; ricochets are not simulated yet.</p>
-      <p class="text-small text-muted">Middle court shortened for display. Shot geometry uses the full 39-foot playing length.</p>
+      <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. Normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
+      <p class="text-small text-muted">Middle court shortened for display. Motion follows the displayed court; scoring areas and discs retain their actual proportions. The simulated weight and friction are not yet calibrated to real court surfaces.</p>
     </details>
-</aside></div><script>
+</aside></div><script src="vendor/matter-0.20.0.min.js"></script>
+<script src="vendor/shuffleboard-physics-v9.js"></script>
+<script>
 (() => {
   const root=document.getElementById('shuffler-court-v3'), $=id=>root.querySelector('#scv3-'+id);
   const svg=$('svg'), groups=Array.from(root.querySelectorAll('[data-disc]'));
@@ -373,39 +379,17 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   const limits=(i,s)=>s==='shooting'?(onRight(i)?[41,69,3,15]:[3,31,3,15]):[3,69,3,159];
   const initialPosition=i=>({s:'shooting',x:(onRight(i)?43.5:4.5)+(i%4)*8,y:9});
   const fresh=()=>Array.from({length:8},(_,i)=>initialPosition(i));
-  const world=d=>({x:d.x,y:d.s==='shooting'?450+d.y:d.y});
-  const aimPoint=()=>target.i===undefined?target.p:world(discs[target.i]);
-  const screen=p=>({x:4+p.x,y:p.y<=162?4+p.y:p.y>=450?178+p.y-450:166+(p.y-162)/24});
-  const center=d=>screen(world(d));
+  const aimPoint=()=>target.i===undefined?target.p:({x:discs[target.i].x,y:discs[target.i].y});
+  const center=d=>({x:4+d.x,y:(d.s==='shooting'?178:4)+d.y});
   const pointAt=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
-  function displayRoute(a,b){
-    const ts=[0,1];if(b.y!==a.y)for(const y of [162,450]){const t=(y-a.y)/(b.y-a.y);if(t>0&&t<1)ts.push(t);}
-    return ts.sort((x,y)=>x-y).map(t=>screen(pointAt(a,b,t)));
-  }
   const pathD=ps=>ps.map((p,i)=>(i?'L':'M')+p.x.toFixed(4)+' '+p.y.toFixed(4)).join(' ');
-  function alongDisplay(ps,t){
-    const ls=ps.slice(1).map((p,i)=>Math.hypot(p.x-ps[i].x,p.y-ps[i].y));let d=ls.reduce((a,b)=>a+b,0)*t;
-    for(let i=0;i<ls.length;i++){if(d<=ls[i]||i===ls.length-1)return pointAt(ps[i],ps[i+1],ls[i]?Math.max(0,Math.min(1,d/ls[i])):1);d-=ls[i];}
-    return ps[ps.length-1];
-  }
-  // All distances are actual world inches. Six-inch disc, 7/8-inch painted scoring lines.
+  const shotWeight=()=>Number($('weight').value)||100;
+  // Motion uses the compressed display coordinates to preserve the visually straight path.
   function planShot(){
     if(shooter===null||discs[shooter].s!=='shooting'||(mode==='game'&&(complete()||color(shooter)!==active())))return null;
-    const start=world(discs[shooter]),aim=aimPoint();
-    if(!aim)return null;
-    const vx=aim.x-start.x,vy=aim.y-start.y,len=Math.hypot(vx,vy);
-    if(len<.01)return null;
-    const ux=vx/len,uy=vy/len;let distance=len,hit=null;
-    discs.forEach((d,i)=>{
-      if(i===shooter||d.s!=='court')return;
-      const p=world(d),dx=p.x-start.x,dy=p.y-start.y,proj=dx*ux+dy*uy;
-      const perp=Math.max(0,dx*dx+dy*dy-proj*proj);
-      if(perp>36+1e-8)return;
-      const chord=Math.sqrt(Math.max(0,36-perp));if(proj+chord<0)return;
-      const entry=Math.max(0,proj-chord);
-      if(entry<=distance&&(hit===null||entry<distance-1e-8)){distance=entry;hit=i;}
-    });
-    return {start,aim,finish:{x:start.x+ux*distance,y:start.y+uy*distance},hit};
+    const start=center(discs[shooter]),aim=aimPoint();if(!aim)return null;
+    const end={x:aim.x+4,y:aim.y+4};
+    return {start,aim:end,nominal:pointAt(start,end,shotWeight()/100)};
   }
   const margin=3+.875/2, epsilon=1e-8;
   const zones=[
@@ -477,19 +461,20 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   function shotUI(){
     const plan=planShot(), line=$('shot-line'),lane=$('shot-lane'),dot=$('shot-target'),stop=$('shot-stop');
     const show=plan&&!running, guided=show&&mode==='practice';
-    line.setAttribute('d',guided?pathD(displayRoute(plan.start,plan.aim)):'');
-    lane.setAttribute('d',guided?pathD(displayRoute(plan.start,plan.finish)):'');
-    for(const [el,p,visible] of [[dot,plan?.aim,show],[stop,plan?.finish,guided]]){el.toggleAttribute('hidden',!visible);if(visible){const $p=screen(p);el.setAttribute('cx',$p.x);el.setAttribute('cy',$p.y);}}
+    line.setAttribute('d',guided?pathD([plan.start,plan.aim]):'');
+    const nominalVisible=guided&&plan.nominal.x>=4&&plan.nominal.x<=76&&plan.nominal.y>=4&&plan.nominal.y<=166;
+    lane.setAttribute('d',nominalVisible?pathD([plan.start,plan.nominal]):'');
+    for(const [el,p,visible] of [[dot,plan?.aim,show],[stop,plan?.nominal,nominalVisible]]){el.toggleAttribute('hidden',!visible);if(visible){el.setAttribute('cx',p.x);el.setAttribute('cy',p.y);}}
     $('aim').setAttribute('aria-pressed',String(aimMode));svg.classList.toggle('is-aiming',aimMode);
     $('aim').textContent=aimMode?'Cancel aim':'Tap target';
-    $('shoot').disabled=running||aimMode||!plan;
+    $('shoot').disabled=running||aimMode||!plan||!globalThis.ShuffleboardPhysics;
     $('undo').disabled=running||!priorShot;
-    for(const id of ['shooter','target','aim','speed','disc','status','x','y','mode','new','reset','adjust-aim','adjust-disc','x-minus','x-plus','y-minus','y-plus'])$(id).disabled=running;
+    for(const id of ['shooter','target','aim','speed','weight','disc','status','x','y','mode','new','reset','adjust-aim','adjust-disc','x-minus','x-plus','y-minus','y-plus'])$(id).disabled=running;
     $('shooter').disabled=running||shooter===null;$('target').disabled=running||shooter===null;$('aim').disabled=running||shooter===null;
     $('adjust-aim').disabled=running||shooter===null;
     $('format').disabled=running||mode==='practice'||(frameNo!==1||shots!==0||history.length>0);
     $('next').hidden=mode!=='game'||!complete()||!!winner;$('next').disabled=running;
-    $('feedback').textContent=feedback||(aimMode?'Tap the desired stopping point on the court.':plan?(mode==='practice'?(plan.hit===null?'Clear path to the selected point.':'First contact: '+name(plan.hit)+'.'):'Ready to shoot.'):'');
+    $('feedback').textContent=feedback||(!globalThis.ShuffleboardPhysics?'Physics engine could not load. Reload the page.':aimMode?'Tap the desired stopping point on the court.':plan?'Ready to shoot.':'');
   }
   function render(){
     ensureChoices();
@@ -570,6 +555,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('target').addEventListener('change',()=>{
     if(running)return;feedback='';positionMode='aim';if($('target').value==='point'){if(!target.p){const p=aimPoint();target={p:{x:bound(p.x,3,69),y:bound(p.y,3,159)}};}aimMode=false;}else{target={i:Number($('target').value)};aimMode=false;}render();
   });
+  $('weight').addEventListener('change',()=>{if(!running){feedback='';render();}});
   $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;positionMode='aim';feedback='';render();if(aimMode)ensureCourtVisible();});
   function ensureCourtVisible(){
     if(typeof window==='undefined')return;
@@ -598,16 +584,33 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   function end(e){if(!drag||drag.pointer!==e.pointerId)return;const p=drag.pointer;drag=null;if(svg.hasPointerCapture(p))svg.releasePointerCapture(p);svg.classList.remove('is-dragging');}
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',()=>{drag=null;svg.classList.remove('is-dragging');});
   $('shoot').addEventListener('click',()=>{
-    const plan=planShot();if(running||aimMode||!plan)return;
-    const i=shooter;priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target},positionMode};
+    const plan=planShot();if(running||aimMode||!plan||!globalThis.ShuffleboardPhysics)return;
+    const i=shooter;
+    if(mode==='practice'&&discs.some((d,j)=>d.s==='court'&&discs.some((other,k)=>k>j&&other.s==='court'&&Math.hypot(d.x-other.x,d.y-other.y)<5.85))){
+      feedback='Separate overlapping court discs before shooting.';render();return;
+    }
+    let simulation;
+    try{simulation=globalThis.ShuffleboardPhysics.simulateShot(discs,i,aimPoint(),shotWeight());}
+    catch(error){feedback='Could not take shot: '+error.message;render();return;}
+    priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target},positionMode};
     selected=i;running=true;feedback=name(i)+' in motion…';render();ensureCourtVisible();
-    const route=displayRoute(plan.start,plan.finish),duration=({slow:3400,normal:2100,fast:1100})[$('speed').value]||2100;
+    const {frames,stepMs,finalDiscs,live,contacts,removed}=simulation;
+    const speed=({slow:.6,normal:1,fast:1.8})[$('speed').value]||1;
+    const duration=(frames.length-1)*stepMs/speed;
     let started=null;
     function tick(now){
       if(!running)return;if(started===null)started=now;
-      const t=Math.min(1,(now-started)/duration),p=alongDisplay(route,t);groups[i].setAttribute('transform','translate('+p.x+' '+p.y+')');
-      if(t<1){requestAnimationFrame(tick);return;}
-      discs[i]={s:'court',x:plan.finish.x,y:plan.finish.y};running=false;feedback=plan.hit===null?name(i)+' reached the target point.':name(i)+' stopped at first contact with '+name(plan.hit)+'.';
+      const elapsed=Math.min(duration,now-started),f=Math.min(frames.length-1,elapsed*speed/stepMs);
+      const lo=Math.floor(f),hi=Math.min(frames.length-1,lo+1);
+      for(const j of live){
+        const a=frames[lo][j],b=frames[hi][j],p=a&&b?pointAt(a,b,f-lo):a;
+        groups[j].toggleAttribute('hidden',!p);
+        if(p)groups[j].setAttribute('transform','translate('+p.x+' '+p.y+')');
+      }
+      if(elapsed<duration){requestAnimationFrame(tick);return;}
+      discs=finalDiscs;running=false;
+      feedback=name(i)+(contacts.length?': '+contacts.length+' disc contact'+(contacts.length===1?'':'s')+'.':finalDiscs[i].s==='out'?' fell short or left the court.':' stopped.');
+      if(removed.length&&contacts.length)feedback+=' '+removed.length+' disc'+(removed.length===1?'':'s')+' removed.';
       if(mode==='game'){shots++;positionMode='aim';if(complete())finishFrame();}
       render();
     }
