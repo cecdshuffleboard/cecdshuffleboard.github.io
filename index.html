@@ -244,14 +244,14 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
         <circle id="scv3-shot-stop" cx="0" cy="0" r="3" stroke="#ffbc65" stroke-width=".6" fill="none" stroke-dasharray="1.2 .7" hidden/>
       </g>
       <g id="scv3-discs">
-        <g data-disc="0" transform="translate(52 39)"><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#ededed" stroke-width=".22"/></g>
-        <g data-disc="1" transform="translate(51 97)"><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/></g>
-        <g data-disc="2" hidden><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/></g>
-        <g data-disc="3" hidden><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/></g>
-        <g data-disc="4" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/></g>
-        <g data-disc="5" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/></g>
-        <g data-disc="6" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/></g>
-        <g data-disc="7" transform="translate(70 187)"><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/></g>
+        <g data-disc="0" transform="translate(52 39)"><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#ededed" stroke-width=".22"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#fff" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="1" transform="translate(51 97)"><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#fff" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="2" hidden><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#fff" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="3" hidden><circle r="3" fill="#151515"/><circle r="2.4" fill="none" stroke="#666" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#fff" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="4" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#171717" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="5" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#171717" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="6" hidden><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#171717" pointer-events="none" aria-hidden="true" hidden></text></g>
+        <g data-disc="7" transform="translate(70 187)"><circle r="3" fill="#f4d13c"/><circle r="2.4" fill="none" stroke="#c4a32e" stroke-width=".16"/><text data-disc-call="" x="0" y="1.2" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.6" font-weight="700" fill="#171717" pointer-events="none" aria-hidden="true" hidden></text></g>
       </g>
       <rect x="84" y="8" width="53" height="128" rx=".7" fill="#92948e"/>
       <rect x="85" y="9" width="51" height="126" rx=".5" fill="#285b42"/>
@@ -349,9 +349,13 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <label class="form-label shot-speed">Animation speed
       <select id="scv3-speed" class="form-select"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option></select>
     </label>
+    <label class="form-label" for="scv3-disc-calls">Show disc calls
+      <select id="scv3-disc-calls" class="form-select"><option value="on" selected>On</option><option value="off">Off</option></select>
+    </label>
     <details class="game-help">
       <summary>Instructions</summary>
       <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
+      <p class="text-small text-muted">Disc calls appear after all discs stop: G = good (positive points), X = no score (on a line or outside the scoring area), −10 = ten off. Turn them off at any time between shots. The main scoreboard updates only at the end of each frame.</p>
       <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. On an ideal court, normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
       <p class="text-small text-muted">Choose a court condition before the first shot: Ideal (no drift), Easy (slight), Intermediate (moderate), or Challenging (substantial). The court's drift is consistent for the game, reversing in your view at the opposite end. Learn the direction through play, or compare conditions in Practice setup.</p>
       <p class="text-small text-muted">Middle court shortened for display. Motion follows the displayed court; scoring areas and discs retain their actual proportions. The simulated weight, friction and drift are not yet calibrated to real court surfaces.</p>
@@ -411,6 +415,8 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     }
     return 0;
   }
+  // Use the very same scoring calculation for visual calls and frame totals.
+  function discCall(d){if(d.s!=='court')return '';const value=discValue(d);return value>0?'G':value<0?'−10':'X';}
   function frameScore(ds){const result={yellow:0,black:0};ds.forEach((d,i)=>result[color(i)]+=discValue(d));return result;}
   function finishFrame(){
     const delta=frameScore(discs);
@@ -472,7 +478,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     $('aim').textContent=aimMode?'Cancel aim':'Tap target';
     $('shoot').disabled=running||aimMode||!plan||!globalThis.ShuffleboardPhysics;
     $('undo').disabled=running||!priorShot;
-    for(const id of ['shooter','target','aim','speed','weight','disc','status','x','y','mode','new','reset','adjust-aim','adjust-disc','x-minus','x-plus','y-minus','y-plus'])$(id).disabled=running;
+    for(const id of ['shooter','target','aim','speed','weight','disc-calls','disc','status','x','y','mode','new','reset','adjust-aim','adjust-disc','x-minus','x-plus','y-minus','y-plus'])$(id).disabled=running;
     $('shooter').disabled=running||shooter===null;$('target').disabled=running||shooter===null;$('aim').disabled=running||shooter===null;
     $('adjust-aim').disabled=running||shooter===null;
     $('format').disabled=running||mode==='practice'||(frameNo!==1||shots!==0||history.length>0);
@@ -486,6 +492,11 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     discs.forEach((d,i)=>{
       const g=groups[i];g.toggleAttribute('hidden',d.s==='out');
       if(d.s!=='out'){const p=center(d);g.setAttribute('transform','translate('+p.x+' '+p.y+')');const ring=g.querySelectorAll('circle')[1];ring.setAttribute('stroke',i===selected?(i<4?'#ededed':'#655519'):(i<4?'#666':'#c4a32e'));ring.setAttribute('stroke-width',i===selected?'.38':'.16');}
+      const call=g.querySelector('[data-disc-call]'),mark=discCall(d);
+      const showCall=!running&&$('disc-calls').value!=='off'&&!!mark;
+      call.toggleAttribute('hidden',!showCall);
+      call.textContent=showCall?mark:'';
+      call.setAttribute('font-size',mark==='−10'?'2.55':'3.6');call.setAttribute('y',mark==='−10'?'.85':'1.2');
       $('disc').options[i].textContent=name(i)+' — '+statusName[d.s];
     });
     const d=discs[selected];
@@ -561,6 +572,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     if(running)return;feedback='';positionMode='aim';if($('target').value==='point'){if(!target.p){const p=aimPoint();target={p:{x:bound(p.x,3,69),y:bound(p.y,3,159)}};}aimMode=false;}else{target={i:Number($('target').value)};aimMode=false;}render();
   });
   $('weight').addEventListener('change',()=>{if(!running){feedback='';render();}});
+  $('disc-calls').addEventListener('change',()=>{if(!running)render();});
   $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;positionMode='aim';feedback='';render();if(aimMode)ensureCourtVisible();});
   function ensureCourtVisible(){
     if(typeof window==='undefined')return;
