@@ -199,20 +199,27 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     }
     @media(min-width:700px) and (orientation:portrait){
       #shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw)) minmax(0,300px);}
-      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw,max(300px,calc(69.3dvh - 275px)))) minmax(0,300px);}}
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(480px,48vw,max(300px,calc(69.3dvh - 330px)))) minmax(0,300px);}}
       #shuffler-court-v3 .shot-select-row{gap:6px;}
       #shuffler-court-v3 .shot-select-row label{font-size:14px;}
       #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
       #take-the-shot>.heading{margin:2px auto 10px;}
     }
     @media(min-width:700px) and (orientation:landscape){
-      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(600px,max(300px,calc(69.3dvh - 215px)))) minmax(0,300px);}}
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(600px,max(300px,calc(69.3dvh - 275px)))) minmax(0,300px);}}
     }
     @media(max-width:420px){
       #shuffler-court-v3 .shot-select-row{grid-template-columns:repeat(2,minmax(0,1fr));}
       #shuffler-court-v3 .shot-select-row button{grid-column:1 / -1;}
       #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
     }
+    #shuffler-court-v3 .adjust-tabs{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;}
+    #shuffler-court-v3 .adjust-tabs button{min-height:44px;font-size:14px;padding:5px 8px;line-height:1.15;}
+    #shuffler-court-v3 .adjust-tabs button[aria-pressed="true"]{background:#07577d;color:white;}
+    #shuffler-court-v3 .position-nudges{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:3px;align-items:center;}
+    #shuffler-court-v3 .position-nudges button{min-height:44px;width:44px;padding:0;font-size:20px;}
+    #shuffler-court-v3 .position-nudges output{font-size:13px;white-space:nowrap;text-align:center;}
+    @media(max-width:370px){#shuffler-court-v3 .position-nudges{grid-template-columns:40px minmax(0,1fr) 40px;gap:2px;}#shuffler-court-v3 .position-nudges button{width:40px;}#shuffler-court-v3 .position-nudges output{font-size:11px;}}
   </style>
 <div class="game-layout"><div class="court-figure">
     <svg class="court-drawing" id="scv3-svg" viewBox="0 0 140 202" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shuffleboard court with eight movable discs and cumulative scoreboard.">
@@ -294,14 +301,28 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     </label>
   </div>
 </div>  <div id="scv3-positions" class="position-group">
-    <label class="form-label position-row">
-      <span class="position-label"><span>Left / right</span><output id="scv3-x-value" class="tabular-nums">48.00 in</output></span>
-      <input id="scv3-x" class="form-range" type="range" min="3" max="69" step=".25" value="48">
-    </label>
-    <label class="form-label position-row">
-      <span class="position-label"><span>Forward / backward</span><output id="scv3-y-value" class="tabular-nums">35.00 in</output></span>
-      <input id="scv3-y" class="form-range" type="range" min="3" max="165" step=".25" value="35">
-    </label>
+    <div class="adjust-tabs" role="group" aria-label="Choose what the sliders adjust">
+      <button type="button" class="shot-secondary" id="scv3-adjust-aim" aria-pressed="true">Aim point</button>
+      <button type="button" class="shot-secondary" id="scv3-adjust-disc" aria-pressed="false">Starting disc</button>
+    </div>
+    <div class="form-label position-row" id="scv3-x-row">
+      <label for="scv3-x" class="position-label">Left / right</label>
+      <div class="position-nudges">
+        <button type="button" class="shot-secondary" id="scv3-x-minus" aria-label="Move left one quarter inch">−</button>
+        <output for="scv3-x" id="scv3-x-value" class="tabular-nums">54.00 in</output>
+        <button type="button" class="shot-secondary" id="scv3-x-plus" aria-label="Move right one quarter inch">+</button>
+      </div>
+      <input id="scv3-x" class="form-range" type="range" min="3" max="69" step=".25" value="54">
+    </div>
+    <div class="form-label position-row" id="scv3-y-row">
+      <label for="scv3-y" class="position-label">Forward / backward</label>
+      <div class="position-nudges">
+        <button type="button" class="shot-secondary" id="scv3-y-minus" aria-label="Move forward one quarter inch">−</button>
+        <output for="scv3-y" id="scv3-y-value" class="tabular-nums">36.00 in</output>
+        <button type="button" class="shot-secondary" id="scv3-y-plus" aria-label="Move backward one quarter inch">+</button>
+      </div>
+      <input id="scv3-y" class="form-range" type="range" min="3" max="159" step=".25" value="36">
+    </div>
   </div>
     <div class="shot-actions">
       <button type="button" class="action" id="scv3-shoot">Take the Shot</button>
@@ -329,7 +350,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     </label>
     <details class="game-help">
       <summary>Instructions</summary>
-      <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Drag the active disc or use the sliders, then tap a target. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
+      <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
       <p class="text-small text-muted">During play, only the selected target is shown, without a predicted path or stopping point. Practice setup retains the aim guide. First contact stops the moving disc; ricochets are not simulated yet.</p>
       <p class="text-small text-muted">Middle court shortened for display. Shot geometry uses the full 39-foot playing length.</p>
     </details>
@@ -343,7 +364,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   const snap=n=>Math.round(n*4)/4, bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,snap(n)));
   const clone=ds=>ds.map(d=>({...d}));
   let mode='game', format='75', frameNo=1, shots=0, totals={yellow:0,black:0}, history=[], winner=null, tieUntil=0, scorePage=0;
-  let discs=[], selected=4, shooter=4, target={p:{x:54,y:36}}, aimMode=false, running=false, drag=null, priorShot=null, feedback='';
+  let discs=[], selected=4, shooter=4, target={p:{x:54,y:36}}, positionMode='aim', aimMode=false, running=false, drag=null, priorShot=null, feedback='';
   const lead=()=>Math.floor((frameNo-1)/2)%2===0?'yellow':'black';
   const other=c=>c==='yellow'?'black':'yellow';
   const active=()=>shots%2===0?lead():other(lead());
@@ -353,6 +374,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   const initialPosition=i=>({s:'shooting',x:(onRight(i)?43.5:4.5)+(i%4)*8,y:9});
   const fresh=()=>Array.from({length:8},(_,i)=>initialPosition(i));
   const world=d=>({x:d.x,y:d.s==='shooting'?450+d.y:d.y});
+  const aimPoint=()=>target.i===undefined?target.p:world(discs[target.i]);
   const screen=p=>({x:4+p.x,y:p.y<=162?4+p.y:p.y>=450?178+p.y-450:166+(p.y-162)/24});
   const center=d=>screen(world(d));
   const pointAt=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -369,7 +391,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   // All distances are actual world inches. Six-inch disc, 7/8-inch painted scoring lines.
   function planShot(){
     if(shooter===null||discs[shooter].s!=='shooting'||(mode==='game'&&(complete()||color(shooter)!==active())))return null;
-    const start=world(discs[shooter]),aim=target.i===undefined?target.p:world(discs[target.i]);
+    const start=world(discs[shooter]),aim=aimPoint();
     if(!aim)return null;
     const vx=aim.x-start.x,vy=aim.y-start.y,len=Math.hypot(vx,vy);
     if(len<.01)return null;
@@ -462,8 +484,9 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     $('aim').textContent=aimMode?'Cancel aim':'Tap target';
     $('shoot').disabled=running||aimMode||!plan;
     $('undo').disabled=running||!priorShot;
-    for(const id of ['shooter','target','aim','speed','disc','status','x','y','mode','new','reset'])$(id).disabled=running;
+    for(const id of ['shooter','target','aim','speed','disc','status','x','y','mode','new','reset','adjust-aim','adjust-disc','x-minus','x-plus','y-minus','y-plus'])$(id).disabled=running;
     $('shooter').disabled=running||shooter===null;$('target').disabled=running||shooter===null;$('aim').disabled=running||shooter===null;
+    $('adjust-aim').disabled=running||shooter===null;
     $('format').disabled=running||mode==='practice'||(frameNo!==1||shots!==0||history.length>0);
     $('next').hidden=mode!=='game'||!complete()||!!winner;$('next').disabled=running;
     $('feedback').textContent=feedback||(aimMode?'Tap the desired stopping point on the court.':plan?(mode==='practice'?(plan.hit===null?'Clear path to the selected point.':'First contact: '+name(plan.hit)+'.'):'Ready to shoot.'):'');
@@ -477,11 +500,20 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     });
     const d=discs[selected];
     $('disc').value=String(selected);$('status').value=d.s;
-    $('positions').hidden=d.s==='out'||(mode==='game'&&(complete()||shooter===null));
-    if(!$('positions').hidden){
-      const [minX,maxX,minY,maxY]=limits(selected,d.s);
-      $('x').min=minX;$('x').max=maxX;$('x').value=d.x;$('y').min=minY;$('y').max=maxY;$('y').value=d.y;
-      $('x-value').textContent=d.x.toFixed(2)+' in';$('y-value').textContent=d.y.toFixed(2)+' in';
+    $('positions').hidden=mode==='game'&&(complete()||shooter===null);
+    if(mode==='practice'&&shooter===null)positionMode='disc';
+    const adjustingAim=positionMode==='aim', adjustable=adjustingAim?shooter!==null:d.s!=='out';
+    $('adjust-aim').setAttribute('aria-pressed',String(adjustingAim));
+    $('adjust-disc').setAttribute('aria-pressed',String(!adjustingAim));
+    $('adjust-disc').textContent=mode==='game'?'Starting disc':'Selected disc';
+    $('x-row').hidden=!adjustable;$('y-row').hidden=!adjustable;
+    if(!$('positions').hidden&&adjustable){
+      const p=adjustingAim?aimPoint():d;
+      const [minX,maxX,minY,maxY]=adjustingAim?[3,69,3,159]:limits(selected,d.s);
+      $('x').min=minX;$('x').max=maxX;$('x').value=p.x;$('y').min=minY;$('y').max=maxY;$('y').value=p.y;
+      $('x-value').textContent=p.x.toFixed(2)+' in';$('y-value').textContent=p.y.toFixed(2)+' in';
+      const label=adjustingAim?'Aim point':mode==='game'?'Starting disc':'Selected disc';
+      $('x').setAttribute('aria-label',label+' left/right');$('y').setAttribute('aria-label',label+' forward/backward');
     }
     $('black-left').textContent=discs.slice(0,4).filter(d=>d.s==='shooting').length;
     $('yellow-left').textContent=discs.slice(4).filter(d=>d.s==='shooting').length;
@@ -494,35 +526,51 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     board();shotUI();
   }
   function setupFrame(){
-    shots=0;discs=fresh();selected=lead()==='yellow'?4:0;shooter=selected;target={p:{x:54,y:36}};aimMode=false;priorShot=null;feedback='';scorePage=Math.floor((frameNo-1)/16);render();
+    shots=0;discs=fresh();selected=lead()==='yellow'?4:0;shooter=selected;target={p:{x:54,y:36}};positionMode='aim';aimMode=false;priorShot=null;feedback='';scorePage=Math.floor((frameNo-1)/16);render();
   }
   function newGame(){
     mode='game';format=$('format').value;frameNo=1;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;setupFrame();
   }
   function practice(){
-    mode='practice';frameNo=1;shots=0;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;discs=clone(original);selected=0;shooter=7;target={i:0};aimMode=false;priorShot=null;feedback='';render();
+    mode='practice';frameNo=1;shots=0;totals={yellow:0,black:0};history=[];winner=null;tieUntil=0;scorePage=0;discs=clone(original);selected=0;shooter=7;target={i:0};positionMode='disc';aimMode=false;priorShot=null;feedback='';render();
   }
   function move(i,s,x,y){
     if(mode==='game'&&(complete()||s!=='shooting'||discs[i].s!=='shooting'||color(i)!==active()))return;
     const [lx,hx,ly,hy]=limits(i,s),nx=bound(x,lx,hx),ny=bound(y,ly,hy);
-    if(mode==='game'&&discs.some((d,j)=>j!==i&&d.s==='shooting'&&Math.hypot(nx-d.x,ny-d.y)<6-1e-8))return;
+    if(mode==='game'&&discs.some((d,j)=>j!==i&&d.s==='shooting'&&Math.hypot(nx-d.x,ny-d.y)<6-1e-8)){feedback='Starting discs cannot overlap. Choose another position.';render();return;}
     if(mode==='practice')priorShot=null;
     feedback='';discs[i]={s,x:nx,y:ny};render();
   }
-  $('disc').addEventListener('change',()=>{if(mode==='practice'&&!running){selected=Number($('disc').value);render();}});
+  $('disc').addEventListener('change',()=>{if(mode==='practice'&&!running){selected=Number($('disc').value);positionMode='disc';render();}});
   $('status').addEventListener('change',()=>{
-    if(mode!=='practice'||running)return;const s=$('status').value,d=discs[selected];if(s===d.s)return;
+    if(mode!=='practice'||running)return;const s=$('status').value,d=discs[selected];if(s===d.s)return;positionMode='disc';
     if(s==='out'){priorShot=null;discs[selected]={...d,s};render();}
     else if(s==='shooting'){const p=initialPosition(selected);move(selected,s,p.x,p.y);}
     else move(selected,s,12+selected*6,145);
   });
-  $('x').addEventListener('input',()=>{if(!running){const d=discs[selected];move(selected,d.s,Number($('x').value),d.y);}});
-  $('y').addEventListener('input',()=>{if(!running){const d=discs[selected];move(selected,d.s,d.x,Number($('y').value));}});
+  function adjustPosition(axis,requested){
+    if(running||(mode==='game'&&(complete()||shooter===null)))return;
+    const value=requested===undefined?Number($(axis).value):requested;if(!Number.isFinite(value))return;
+    if(positionMode==='aim'){
+      if(shooter===null)return;
+      const p=aimPoint();
+      target={p:{x:bound(axis==='x'?value:p.x,3,69),y:bound(axis==='y'?value:p.y,3,159)}};
+      aimMode=false;feedback='';render();
+    }else{
+      const d=discs[selected];if(d.s==='out')return;
+      move(selected,d.s,axis==='x'?value:d.x,axis==='y'?value:d.y);
+    }
+  }
+  $('adjust-aim').addEventListener('click',()=>{if(!running&&shooter!==null){positionMode='aim';aimMode=false;feedback='';render();}});
+  $('adjust-disc').addEventListener('click',()=>{if(!running){positionMode='disc';aimMode=false;feedback='';render();}});
+  $('x').addEventListener('input',()=>adjustPosition('x'));
+  $('y').addEventListener('input',()=>adjustPosition('y'));
+  for(const axis of ['x','y'])for(const [suffix,delta] of [['minus',-.25],['plus',.25]])$(axis+'-'+suffix).addEventListener('click',()=>adjustPosition(axis,Number($(axis).value)+delta));
   $('shooter').addEventListener('change',()=>{if(!running&&$('shooter').value!==''){shooter=Number($('shooter').value);selected=shooter;feedback='';render();}});
   $('target').addEventListener('change',()=>{
-    if(running)return;feedback='';if($('target').value==='point'){if(!target.p)target={p:{x:54,y:36}};aimMode=true;}else{target={i:Number($('target').value)};aimMode=false;}render();
+    if(running)return;feedback='';positionMode='aim';if($('target').value==='point'){if(!target.p){const p=aimPoint();target={p:{x:bound(p.x,3,69),y:bound(p.y,3,159)}};}aimMode=false;}else{target={i:Number($('target').value)};aimMode=false;}render();
   });
-  $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;feedback='';render();if(aimMode)ensureCourtVisible();});
+  $('aim').addEventListener('click',()=>{if(running||shooter===null)return;aimMode=!aimMode;positionMode='aim';feedback='';render();if(aimMode)ensureCourtVisible();});
   function ensureCourtVisible(){
     if(typeof window==='undefined')return;
     const box=svg.getBoundingClientRect(), viewport=window.visualViewport;
@@ -536,14 +584,14 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   svg.addEventListener('pointerdown',e=>{
     if(running||!e.isPrimary||e.button!==0||(mode==='game'&&complete()))return;
     const p=point(e);
-    if(aimMode){if(p.x<4||p.x>76||p.y<4||p.y>166)return;e.preventDefault();target={p:{x:bound(p.x-4,3,69),y:bound(p.y-4,3,159)}};aimMode=false;feedback='';render();return;}
+    if(aimMode){if(p.x<4||p.x>76||p.y<4||p.y>166)return;e.preventDefault();target={p:{x:bound(p.x-4,3,69),y:bound(p.y-4,3,159)}};positionMode='aim';aimMode=false;feedback='';render();return;}
     if(p.x<0||p.x>80||p.y<0||p.y>200)return;
     const scale=svg.getBoundingClientRect().width/140,r=Math.max(3,(e.pointerType==='touch'?22:10)/scale);let best=-1,nearest=Infinity;
     discs.forEach((d,i)=>{if(d.s==='out')return;const c=center(d),dist=Math.hypot(p.x-c.x,p.y-c.y);if(dist<=r&&dist<nearest){best=i;nearest=dist;}});
-    if(best<0){if(mode==='game'&&p.x>=4&&p.x<=76&&p.y>=4&&p.y<=166){e.preventDefault();target={p:{x:bound(p.x-4,3,69),y:bound(p.y-4,3,159)}};feedback='';render();}return;}
-    if(mode==='game'&&discs[best].s==='court'){e.preventDefault();target={i:best};feedback='';render();return;}
+    if(best<0){if(mode==='game'&&p.x>=4&&p.x<=76&&p.y>=4&&p.y<=166){e.preventDefault();target={p:{x:bound(p.x-4,3,69),y:bound(p.y-4,3,159)}};positionMode='aim';feedback='';render();}return;}
+    if(mode==='game'&&discs[best].s==='court'){e.preventDefault();target={i:best};positionMode='aim';feedback='';render();return;}
     if(mode==='game'&&color(best)!==active())return;
-    e.preventDefault();selected=best;if(discs[best].s==='shooting')shooter=best;
+    e.preventDefault();selected=best;positionMode='disc';if(discs[best].s==='shooting')shooter=best;
     const c=center(discs[best]);drag={pointer:e.pointerId,offsetX:c.x-p.x,offsetY:c.y-p.y};svg.setPointerCapture(e.pointerId);svg.classList.add('is-dragging');render();
   });
   svg.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId||running)return;e.preventDefault();const p=point(e),x=p.x+drag.offsetX,y=p.y+drag.offsetY,s=mode==='game'?'shooting':y<172?'court':'shooting';move(selected,s,x-4,y-(s==='court'?4:178));});
@@ -551,7 +599,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);svg.addEventListener('lostpointercapture',()=>{drag=null;svg.classList.remove('is-dragging');});
   $('shoot').addEventListener('click',()=>{
     const plan=planShot();if(running||aimMode||!plan)return;
-    const i=shooter;priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target}};
+    const i=shooter;priorShot={i,discs:clone(discs),shots,totals:{...totals},history:history.slice(),winner,tieUntil,scorePage,target:{...target},positionMode};
     selected=i;running=true;feedback=name(i)+' in motion…';render();ensureCourtVisible();
     const route=displayRoute(plan.start,plan.finish),duration=({slow:3400,normal:2100,fast:1100})[$('speed').value]||2100;
     let started=null;
@@ -560,14 +608,14 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       const t=Math.min(1,(now-started)/duration),p=alongDisplay(route,t);groups[i].setAttribute('transform','translate('+p.x+' '+p.y+')');
       if(t<1){requestAnimationFrame(tick);return;}
       discs[i]={s:'court',x:plan.finish.x,y:plan.finish.y};running=false;feedback=plan.hit===null?name(i)+' reached the target point.':name(i)+' stopped at first contact with '+name(plan.hit)+'.';
-      if(mode==='game'){shots++;if(complete())finishFrame();}
+      if(mode==='game'){shots++;positionMode='aim';if(complete())finishFrame();}
       render();
     }
     if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches){started=0;tick(duration);}else requestAnimationFrame(tick);
   });
   $('undo').addEventListener('click',()=>{
     if(running||!priorShot)return;const p=priorShot;
-    discs=clone(p.discs);shots=p.shots;totals={...p.totals};history=p.history.slice();winner=p.winner;tieUntil=p.tieUntil;scorePage=p.scorePage;target=p.target;
+    discs=clone(p.discs);shots=p.shots;totals={...p.totals};history=p.history.slice();winner=p.winner;tieUntil=p.tieUntil;scorePage=p.scorePage;target=p.target;positionMode=p.positionMode;
     shooter=p.i;selected=p.i;priorShot=null;aimMode=false;feedback='Shot undone.';render();
   });
   $('next').addEventListener('click',()=>{if(mode==='game'&&!running&&complete()&&!winner){frameNo++;setupFrame();}});
