@@ -205,6 +205,9 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
       #shuffler-court-v3 .position-label{display:grid;grid-template-columns:1fr;}
       #take-the-shot>.heading{margin:2px auto 10px;}
     }
+    @media(min-width:700px) and (orientation:landscape){
+      @supports(height:100dvh){#shuffler-court-v3 .game-layout{grid-template-columns:minmax(0,min(600px,max(300px,calc(69.3dvh - 215px)))) minmax(0,300px);}}
+    }
     @media(max-width:420px){
       #shuffler-court-v3 .shot-select-row{grid-template-columns:repeat(2,minmax(0,1fr));}
       #shuffler-court-v3 .shot-select-row button{grid-column:1 / -1;}
