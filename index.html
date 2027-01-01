@@ -330,7 +330,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     <details class="game-help">
       <summary>Instructions</summary>
       <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Drag the active disc or use the sliders, then tap a target. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
-      <p class="text-small text-muted">The dashed line shows aim and the orange ring shows the predicted stop. First contact stops the moving disc; ricochets are not simulated yet.</p>
+      <p class="text-small text-muted">During play, only the selected target is shown, without a predicted path or stopping point. Practice setup retains the aim guide. First contact stops the moving disc; ricochets are not simulated yet.</p>
       <p class="text-small text-muted">Middle court shortened for display. Shot geometry uses the full 39-foot playing length.</p>
     </details>
 </aside></div><script>
@@ -454,10 +454,10 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   }
   function shotUI(){
     const plan=planShot(), line=$('shot-line'),lane=$('shot-lane'),dot=$('shot-target'),stop=$('shot-stop');
-    const show=plan&&!running;
-    line.setAttribute('d',show?pathD(displayRoute(plan.start,plan.aim)):'');
-    lane.setAttribute('d',show?pathD(displayRoute(plan.start,plan.finish)):'');
-    for(const [el,p] of [[dot,plan?.aim],[stop,plan?.finish]]){el.toggleAttribute('hidden',!show);if(show){const $p=screen(p);el.setAttribute('cx',$p.x);el.setAttribute('cy',$p.y);}}
+    const show=plan&&!running, guided=show&&mode==='practice';
+    line.setAttribute('d',guided?pathD(displayRoute(plan.start,plan.aim)):'');
+    lane.setAttribute('d',guided?pathD(displayRoute(plan.start,plan.finish)):'');
+    for(const [el,p,visible] of [[dot,plan?.aim,show],[stop,plan?.finish,guided]]){el.toggleAttribute('hidden',!visible);if(visible){const $p=screen(p);el.setAttribute('cx',$p.x);el.setAttribute('cy',$p.y);}}
     $('aim').setAttribute('aria-pressed',String(aimMode));svg.classList.toggle('is-aiming',aimMode);
     $('aim').textContent=aimMode?'Cancel aim':'Tap target';
     $('shoot').disabled=running||aimMode||!plan;
@@ -466,7 +466,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     $('shooter').disabled=running||shooter===null;$('target').disabled=running||shooter===null;$('aim').disabled=running||shooter===null;
     $('format').disabled=running||mode==='practice'||(frameNo!==1||shots!==0||history.length>0);
     $('next').hidden=mode!=='game'||!complete()||!!winner;$('next').disabled=running;
-    $('feedback').textContent=feedback||(aimMode?'Tap the desired stopping point on the court.':plan?(plan.hit===null?'Clear path to the selected point.':'First contact: '+name(plan.hit)+'.'):'');
+    $('feedback').textContent=feedback||(aimMode?'Tap the desired stopping point on the court.':plan?(mode==='practice'?(plan.hit===null?'Clear path to the selected point.':'First contact: '+name(plan.hit)+'.'):'Ready to shoot.'):'');
   }
   function render(){
     ensureChoices();
