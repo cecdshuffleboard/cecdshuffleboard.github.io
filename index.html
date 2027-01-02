@@ -220,6 +220,12 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     #shuffler-court-v3 .position-nudges{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:3px;align-items:center;}
     #shuffler-court-v3 .position-nudges button{min-height:44px;width:44px;padding:0;font-size:20px;}
     #shuffler-court-v3 .position-nudges output{font-size:13px;white-space:nowrap;text-align:center;}
+    /* Keep fast taps from triggering Safari's double-tap zoom; preserve pinch zoom. */
+    #shuffler-court-v3 button,
+    #shuffler-court-v3 select,
+    #shuffler-court-v3 input[type="range"],
+    #shuffler-court-v3 summary {touch-action:manipulation;}
+    #shuffler-court-v3 .position-nudges button {-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
     @media(max-width:370px){#shuffler-court-v3 .position-nudges{grid-template-columns:40px minmax(0,1fr) 40px;gap:2px;}#shuffler-court-v3 .position-nudges button{width:40px;}#shuffler-court-v3 .position-nudges output{font-size:11px;}}
 
     /* Tablet portrait: prioritize the playing surface; keep every interactive target at least 44px. */
@@ -408,7 +414,7 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
     </label>
     <details class="game-help">
       <summary>Instructions</summary>
-      <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Use + and − for exact quarter-inch adjustments in either mode. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
+      <p class="text-small text-muted" id="scv3-game-help">Choose a game format. Take turns shooting four discs per color. Choose the shooting disc, then select Starting disc to position it or drag it in the shooting area. Select Aim point to adjust the chosen target, or tap the court. Tap + and − for exact quarter-inch adjustments in either mode, or hold a button to move continuously. Scores are posted after all eight discs stop. A disc touching a scoring line scores zero; 10 OFF subtracts ten. The leading color changes every two frames.</p>
       <p class="text-small text-muted">Disc calls appear after all discs stop: G = good (positive points), X = no score (on a line or outside the scoring area), −10 = ten off. Turn them off at any time between shots. The main scoreboard updates only at the end of each frame. A white circle around a scoreboard number indicates a negative cumulative score.</p>
       <p class="text-small text-muted">During play only the selected target is shown. Practice setup shows the intended path and unobstructed stopping point. Discs transfer momentum and can deflect or knock other discs out. On an ideal court, normal weight travels to the selected point if unobstructed; other weights change the nominal distance. Animation speed changes playback only.</p>
       <p class="text-small text-muted">Choose a court condition before the first shot: Ideal (no drift), Easy (slight), Intermediate (moderate), or Challenging (substantial). The court's drift is consistent for the game, reversing in your view at the opposite end. Learn the direction through play, or compare conditions in Practice setup.</p>
@@ -627,7 +633,47 @@ main{max-width:1200px} .panel{background:#fff;border:1px solid #b7d0df;border-ra
   $('adjust-disc').addEventListener('click',()=>{if(!running){positionMode='disc';aimMode=false;feedback='';render();}});
   $('x').addEventListener('input',()=>adjustPosition('x'));
   $('y').addEventListener('input',()=>adjustPosition('y'));
-  for(const axis of ['x','y'])for(const [suffix,delta] of [['minus',-.25],['plus',.25]])$(axis+'-'+suffix).addEventListener('click',()=>{const point=positionMode==='aim'?aimPoint():discs[selected];adjustPosition(axis,point[axis]+delta);});
+  // A normal click still moves one quarter inch; a deliberate hold repeats until release.
+  for(const axis of ['x','y'])for(const [suffix,delta] of [['minus',-.25],['plus',.25]]){
+    const button=$(axis+'-'+suffix);
+    let timer=null,pointer=null,repeated=false;
+    const stop=()=>{
+      if(timer!==null)clearTimeout(timer);
+      timer=null;pointer=null;
+    };
+    const nudge=()=>{
+      if(button.disabled||!button.getClientRects().length)return false;
+      const point=positionMode==='aim'?aimPoint():discs[selected];
+      adjustPosition(axis,point[axis]+delta);
+      return true;
+    };
+    const repeat=()=>{
+      if(pointer===null||!nudge()){stop();return;}
+      repeated=true;timer=setTimeout(repeat,100);
+    };
+    button.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0||button.disabled)return;
+      stop();repeated=false;pointer=e.pointerId;
+      timer=setTimeout(repeat,375);
+      // Capturing keeps release/cancel events reliable even if a finger slides off the button.
+      try{button.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    button.addEventListener('click',e=>{
+      // Don't add another step after a long hold; keyboard clicks remain independent.
+      if(repeated&&(e.detail>0||e.pointerType)){repeated=false;return;}
+      repeated=false;nudge();
+    });
+    button.addEventListener('pointermove',e=>{
+      if(pointer!==e.pointerId)return;
+      const r=button.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)stop();
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])
+      button.addEventListener(event,e=>{if(pointer===e.pointerId)stop();});
+    button.addEventListener('contextmenu',e=>{if(pointer!==null||repeated)e.preventDefault();});
+    window.addEventListener('blur',stop);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  }
   $('shooter').addEventListener('change',()=>{if(!running&&$('shooter').value!==''){shooter=Number($('shooter').value);selected=shooter;feedback='';render();}});
   $('target').addEventListener('change',()=>{
     if(running)return;feedback='';positionMode='aim';if($('target').value==='point'){if(!target.p){const p=aimPoint();target={p:{x:bound(p.x,3,69),y:bound(p.y,3,159)}};}aimMode=false;}else{target={i:Number($('target').value)};aimMode=false;}render();
